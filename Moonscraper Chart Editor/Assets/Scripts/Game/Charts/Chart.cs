@@ -48,7 +48,8 @@ namespace MoonscraperChartEditor.Song
         public ReadOnlyList<ChartObject> chartObjects;
 
         /// <summary>
-        /// The total amount of notes in the chart, counting chord (notes sharing the same tick position) as a single note.
+        /// The total amount of notes in the chart, as Chorus counts them: a drums chart counts every pad hit and every kick,
+        /// and any other chart counts a chord (notes sharing the same tick position) as a single note.
         /// </summary>
         public int note_count { get { return _note_count; } }
 
@@ -107,6 +108,9 @@ namespace MoonscraperChartEditor.Song
 
         int GetNoteCount()
         {
+            if (gameMode == GameMode.Drums)
+                return notes.Count;
+
             if (notes.Count > 0)
             {
                 int count = 1;
