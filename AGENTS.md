@@ -48,3 +48,4 @@ Geo's fork of FireFox2000000/Moonscraper-Chart-Editor. Its releases come from th
 - Equal Spacing in Song view's "Selection" panel spaces every selected event, phrase markers included, between the first and last. An event that lands on an unselected one with the same title merges into it.
 - Esc closes an open menu bar menu and keeps the selection. In a text box, the first Esc ends its editing and leaves the text box; the next Esc closes Song Properties, Settings or another popup menu, or runs "Deselect All". Esc doesn't close Unity dropdown lists.
 - The song speed shortcuts default to Period and Comma, with `]` and `[` as second keys. A saved controls.json keeps its own keys.
+- "Notes:" counts the way Chorus does (`Chart.GetNoteCount`): every note on a drums chart, each pad and each kick (a 2x kick is one kick), and one per tick on any other chart.
