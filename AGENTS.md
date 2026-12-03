@@ -49,3 +49,4 @@ Geo's fork of FireFox2000000/Moonscraper-Chart-Editor. Its releases come from th
 - Esc closes an open menu bar menu and keeps the selection. In a text box, the first Esc ends its editing and leaves the text box; the next Esc closes Song Properties, Settings or another popup menu, or runs "Deselect All". Esc doesn't close Unity dropdown lists.
 - The song speed shortcuts default to Period and Comma, with `]` and `[` as second keys. A saved controls.json keeps its own keys.
 - "Notes:" counts the way Chorus does (`Chart.GetNoteCount`): every note on a drums chart, each pad and each kick (a 2x kick is one kick), and one per tick on any other chart.
+- A new chart's first save records audio overrides only for audio the user loaded, and loads the folder's Clone Hero-named audio (`song.ogg`, `guitar.ogg`) into the open chart for each audio instrument still empty, so it plays at once. Every other save and clearing audio later behave as before.
