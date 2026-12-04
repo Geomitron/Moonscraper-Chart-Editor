@@ -625,6 +625,7 @@ public class ChartEditor : UnitySingleton<ChartEditor>
             return;
 
         lastLoadedFile = string.Empty;
+        StemMute.OpenChart(lastLoadedFile);
         currentSngSong = null;
         currentSongDirectory = string.Empty;
         currentSongAudio.FreeAudioStreams();
@@ -735,6 +736,7 @@ public class ChartEditor : UnitySingleton<ChartEditor>
         if (currentSong != null && !isSaving)
         {
             Debug.Log("Saving to file- " + System.IO.Path.GetFullPath(filename));
+            StemMute.SaveChartAs(filename);
 
             // A failed .sng save marks the song dirty again, so this comes first
             isDirty = false;
@@ -923,6 +925,8 @@ public class ChartEditor : UnitySingleton<ChartEditor>
             lastLoadedFile = System.IO.Path.GetFullPath(currentFileName);
         else
             lastLoadedFile = string.Empty;
+
+        StemMute.OpenChart(lastLoadedFile);
 
         currentSong = newSong;
         currentSngSong = newSngSong;
