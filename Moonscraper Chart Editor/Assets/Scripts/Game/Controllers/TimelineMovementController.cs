@@ -215,6 +215,7 @@ public class TimelineMovementController : MovementController
     }
 
     Vector3 prevPos = Vector3.zero;
+    float prevWorldYPerSecond = 0;
     Vector3 lastMouseDownPos = Vector3.zero;
     Vector3 mouseScrollMovePosition = Vector3.zero;
 
@@ -261,6 +262,12 @@ public class TimelineMovementController : MovementController
             // Position changes scroll bar value
             if (scrollDelta != 0 || transform.position != prevPos || Services.HasScreenResized)
             {
+                // The speed or hyperspeed changed since last frame, which rescales world Y per second, and the position is still last
+                // frame's world Y. Without a scroll the timeline handle's fraction of the song sets the position (below), keeping its
+                // time; a scroll must start from that position too, or the time jumps by the change's ratio
+                if (prevWorldYPerSecond > 0 && WorldYPerSecond != prevWorldYPerSecond && transform.position == prevPos)
+                    UpdatePosBasedTimelineHandle();
+
                 if (MSChartEditorInput.GetInput(MSChartEditorInputActions.SectionJumpMouseScroll) && editor.currentSong.sections.Count > 0)
                 {
                     SectionJump(scrollDelta);
@@ -383,7 +390,10 @@ public class TimelineMovementController : MovementController
             lastUpdatedRealTime = Time.realtimeSinceStartup;
 
         prevPos = transform.position;
+        prevWorldYPerSecond = WorldYPerSecond;
     }
+
+    static float WorldYPerSecond { get { return ChartEditor.TimeToWorldYPosition(1); } }
     /*
     void FixedUpdate()
     {
