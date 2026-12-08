@@ -28,6 +28,7 @@ public class SongObjectPoolManager : SystemManagerState.MonoBehaviourSystem
     SectionPool sectionPool;
     EventPool songEventPool;
     ChartEventPool chartEventPool;
+    ReviewNotePool reviewNotePool;
 
     GameObject noteParent;
     GameObject starpowerParent;
@@ -37,6 +38,7 @@ public class SongObjectPoolManager : SystemManagerState.MonoBehaviourSystem
     GameObject sectionParent;
     GameObject songEventParent;
     GameObject chartEventParent;
+    GameObject reviewNoteParent;
 
     List<Note> collectedNotesInRange = new List<Note>();
     List<Starpower> collectedStarpowerInRange = new List<Starpower>();
@@ -60,6 +62,7 @@ public class SongObjectPoolManager : SystemManagerState.MonoBehaviourSystem
         sectionParent = new GameObject("Sections");
         songEventParent = new GameObject("Global Events");
         chartEventParent = new GameObject("Chart Events");
+        reviewNoteParent = new GameObject("Review Notes");
 
         notePool = new NotePool(noteParent, editor.assets.notePrefab, NOTE_POOL_SIZE);
         noteParent.transform.SetParent(groupMovePool.transform);
@@ -84,6 +87,9 @@ public class SongObjectPoolManager : SystemManagerState.MonoBehaviourSystem
 
         chartEventPool = new ChartEventPool(chartEventParent, editor.assets.chartEventPrefab, POOL_SIZE);
         chartEventParent.transform.SetParent(groupMovePool.transform);
+
+        reviewNotePool = new ReviewNotePool(reviewNoteParent, ReviewNotePool.CreateTemplate(editor.assets.songEventPrefab, reviewNoteParent), POOL_SIZE);
+        reviewNoteParent.transform.SetParent(groupMovePool.transform);
 
         editor.events.hyperspeedChangeEvent.Register(SetAllPoolsDirty);
         editor.events.chartReloadedEvent.Register(SetAllPoolsDirty);
@@ -122,6 +128,10 @@ public class SongObjectPoolManager : SystemManagerState.MonoBehaviourSystem
 
             EnableSongEvents(editor.currentSong.events);
         }
+
+        // Review notes show in both views, as the open chart's
+        if (editor.currentChart.reviewNotes.Count > 0)
+            EnableReviewNotes(editor.currentChart.reviewNotes);
     }
 
     public void NewChartReset()
@@ -136,6 +146,7 @@ public class SongObjectPoolManager : SystemManagerState.MonoBehaviourSystem
             sectionPool.Reset();
             songEventPool.Reset();
             chartEventPool.Reset();
+            reviewNotePool.Reset();
         }
     }
 
@@ -350,6 +361,13 @@ public class SongObjectPoolManager : SystemManagerState.MonoBehaviourSystem
         chartEventPool.Activate(events, index, length);
     }
 
+    public void EnableReviewNotes(IList<ReviewNote> reviewNotes)
+    {
+        int index, length;
+        SongObjectHelper.GetRange(reviewNotes, editor.minPos, editor.maxPos, out index, out length);
+        reviewNotePool.Activate(reviewNotes, index, length);
+    }
+
     public void SetAllPoolsDirty()
     {
         Song song = editor.currentSong;
@@ -359,6 +377,7 @@ public class SongObjectPoolManager : SystemManagerState.MonoBehaviourSystem
         SetInViewRangeDirty(chart.starPower);
         SetInViewRangeDirty(chart.drumRoll);
         SetInViewRangeDirty(chart.events);
+        SetInViewRangeDirty(chart.reviewNotes);
         SetInViewRangeDirty(song.eventsAndSections);
         SetInViewRangeDirty(song.syncTrack);
 

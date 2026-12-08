@@ -116,6 +116,7 @@ public class Globals : MonoBehaviour {
 
     void Start()
     {
+        ReviewNotesMenus.Setup(editor);
         StartCoroutine(AutosaveCheck());
     }
 

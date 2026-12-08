@@ -1,0 +1,260 @@
+﻿// Copyright (c) 2016-2020 Alexander Ong
+// See LICENSE in project root for license information.
+
+using UnityEngine;
+using UnityEngine.UI;
+using UnityEngine.Events;
+using MoonscraperChartEditor.Song;
+
+/// <summary>
+/// Builds the review notes' popup, window, Tools menu entry and timeline marks from the editor's own UI, and opens them.
+/// </summary>
+public static class ReviewNotesMenus
+{
+    const float c_margin = 12;
+    const float c_buttonHeight = 30;
+    const float c_buttonWidth = 90;
+
+    static ReviewNotePopup s_popup;
+    static ReviewNotesWindow s_window;
+
+    public static void Setup(ChartEditor editor)
+    {
+        s_popup = CreatePopup(editor);
+        s_window = CreateWindow(editor);
+        AddToolsMenuEntry();
+        ReviewNoteTimelineMarks.Create(editor.timeHandler);
+    }
+
+    /// <summary>
+    /// Ctrl + M: the add popup, for a note at the strikeline's tick
+    /// </summary>
+    public static void OpenAddPopup(ChartEditor editor)
+    {
+        uint tick = GetAddTick(editor);
+        s_popup.ShowAdd(tick);
+        editor.EnableMenu(s_popup);
+    }
+
+    public static void OpenEditPopup(ReviewNote note)
+    {
+        s_popup.ShowEdit(note);
+        ChartEditor.Instance.EnableMenu(s_popup);
+    }
+
+    public static void OpenWindow()
+    {
+        ChartEditor.Instance.EnableMenu(s_window);
+    }
+
+    /// <summary>
+    /// The strikeline's tick, snapped to Step as placed events snap. Paused on a chart note, the note's tick, which may be off the Step grid.
+    /// </summary>
+    static uint GetAddTick(ChartEditor editor)
+    {
+        Song song = editor.currentSong;
+        uint strikelineTick = editor.currentTickPos;
+
+        if (editor.currentState != ChartEditor.State.Playing)
+        {
+            // The strikeline's tick can be a tick off a note it was moved to
+            var notes = editor.currentChart.notes;
+            int index, length;
+            SongObjectHelper.GetRange(notes, strikelineTick > 0 ? strikelineTick - 1 : 0, strikelineTick + 1, out index, out length);
+            if (length > 0)
+            {
+                uint noteTick = notes[index].tick;
+                for (int i = index; i < index + length; ++i)
+                {
+                    if (System.Math.Abs((long)notes[i].tick - strikelineTick) < System.Math.Abs((long)noteTick - strikelineTick))
+                        noteTick = notes[i].tick;
+                }
+
+                return noteTick;
+            }
+        }
+
+        uint snappedTick = Snapable.TickToSnappedTick(strikelineTick, Globals.gameSettings.step, song);
+        uint maxTick = song.TimeToTick(editor.currentSongLength, song.resolution);
+        return System.Math.Min(snappedTick, maxTick);
+    }
+
+    // A copy of the Validation Report's frame: its panel, title and close button, without the validator's controls
+    static GameObject CloneValidationFrame(ChartEditor editor, string name, out RectTransform panel, out Text title, out Button closeButton, out Button buttonTemplate, out RectTransform reportView, out Text reportText)
+    {
+        ValidationMenu source = editor.uiServices.GetComponentInChildren<ValidationMenu>(true);
+        bool wasActive = source.gameObject.activeSelf;
+        source.gameObject.SetActive(false);
+        GameObject frame = Object.Instantiate(source.gameObject, source.transform.parent, false);
+        source.gameObject.SetActive(wasActive);
+        frame.name = name;
+
+        ValidationMenu frameMenu = frame.GetComponent<ValidationMenu>();
+        reportText = frameMenu.errorText;
+        Object.DestroyImmediate(frameMenu);
+
+        panel = (RectTransform)frame.transform.Find("BG Panel");
+        title = panel.Find("Title").GetComponent<Text>();
+        closeButton = panel.Find("Back Button").GetComponent<Button>();
+        closeButton.onClick = new Button.ButtonClickedEvent();
+
+        Transform scrollView = panel.Find("Scroll View");
+        Transform content = scrollView.Find("Viewport/Content");
+        buttonTemplate = content.Find("Kick Validation Button").GetComponent<Button>();
+        reportView = (RectTransform)content.Find("Report scroll view");
+
+        // Keep the report view and a button to copy, then drop the validator's own controls
+        reportView.SetParent(panel, false);
+        buttonTemplate.transform.SetParent(panel, false);
+        buttonTemplate.gameObject.SetActive(false);
+        scrollView.gameObject.SetActive(false);
+
+        return frame;
+    }
+
+    static Button AddButton(Button template, RectTransform panel, string text, float rightOffset, UnityAction onClick)
+    {
+        Button button = Object.Instantiate(template, panel, false);
+        button.name = text + " Button";
+        button.gameObject.SetActive(true);
+        button.onClick = new Button.ButtonClickedEvent();
+        button.onClick.AddListener(onClick);
+        button.GetComponentInChildren<Text>().text = text;
+
+        RectTransform rect = (RectTransform)button.transform;
+        rect.anchorMin = rect.anchorMax = new Vector2(1, 0);
+        rect.pivot = new Vector2(1, 0);
+        rect.sizeDelta = new Vector2(c_buttonWidth, c_buttonHeight);
+        rect.anchoredPosition = new Vector2(-rightOffset, c_margin);
+
+        return button;
+    }
+
+    static ReviewNotesWindow CreateWindow(ChartEditor editor)
+    {
+        RectTransform panel, reportView;
+        Text title, reportText;
+        Button closeButton, buttonTemplate;
+        GameObject frame = CloneValidationFrame(editor, "Review Notes", out panel, out title, out closeButton, out buttonTemplate, out reportView, out reportText);
+
+        ReviewNotesWindow window = frame.AddComponent<ReviewNotesWindow>();
+        window.mouseArea = panel;
+        title.text = "Review Notes";
+        closeButton.onClick.AddListener(window.Disable);
+
+        // The list fills the window above its buttons
+        reportView.anchorMin = Vector2.zero;
+        reportView.anchorMax = Vector2.one;
+        reportView.pivot = new Vector2(0.5f, 0.5f);
+        reportView.offsetMin = new Vector2(c_margin, c_margin * 2 + c_buttonHeight);
+        reportView.offsetMax = new Vector2(-c_margin, -48);
+        reportText.supportRichText = false;
+        window.listText = reportText;
+
+        window.copyButton = AddButton(buttonTemplate, panel, "Copy Notes", c_margin, window.CopyNotes);
+        window.deleteAllButton = AddButton(buttonTemplate, panel, "Delete All", c_margin * 2 + c_buttonWidth, window.DeleteAll);
+
+        return window;
+    }
+
+    static ReviewNotePopup CreatePopup(ChartEditor editor)
+    {
+        RectTransform panel, reportView;
+        Text title, reportText;
+        Button closeButton, buttonTemplate;
+        GameObject frame = CloneValidationFrame(editor, "Review Note", out panel, out title, out closeButton, out buttonTemplate, out reportView, out reportText);
+        reportView.gameObject.SetActive(false);
+
+        ReviewNotePopup popup = frame.AddComponent<ReviewNotePopup>();
+        popup.mouseArea = panel;
+        popup.titleText = title;
+        closeButton.onClick.AddListener(popup.Disable);
+
+        // A shorter panel, in the upper half of the screen
+        panel.anchorMin = new Vector2(0.26f, 0.48f);
+        panel.anchorMax = new Vector2(0.735f, 0.79f);
+        panel.sizeDelta = Vector2.zero;
+
+        // The note's time, in the report's text style
+        Text time = Object.Instantiate(reportText, panel, false);
+        time.name = "Time";
+        foreach (Component sizing in time.GetComponents<ContentSizeFitter>())
+            Object.DestroyImmediate(sizing);
+        time.supportRichText = false;
+        time.alignment = TextAnchor.MiddleLeft;
+        time.horizontalOverflow = HorizontalWrapMode.Overflow;
+        time.verticalOverflow = VerticalWrapMode.Overflow;
+        RectTransform timeRect = (RectTransform)time.transform;
+        timeRect.anchorMin = new Vector2(0, 1);
+        timeRect.anchorMax = new Vector2(1, 1);
+        timeRect.pivot = new Vector2(0.5f, 1);
+        timeRect.offsetMin = new Vector2(c_margin + 4, -76);
+        timeRect.offsetMax = new Vector2(-c_margin, -52);
+        popup.timeText = time;
+
+        // The text box, a copy of Song Properties' boxes
+        SongPropertiesPanelController songProperties = editor.uiServices.GetComponentInChildren<SongPropertiesPanelController>(true);
+        InputField input = Object.Instantiate(songProperties.inputTemplate, panel, false);
+        input.name = "Note Input";
+        input.gameObject.SetActive(true);
+        input.onValueChanged = new InputField.OnChangeEvent();
+        input.onEndEdit = new InputField.SubmitEvent();
+        input.lineType = InputField.LineType.SingleLine;
+        input.contentType = InputField.ContentType.Standard;
+        input.characterLimit = 0;
+        input.textComponent.supportRichText = false;
+        input.textComponent.fontSize = 16;
+        Text placeholder = input.placeholder as Text;
+        if (placeholder != null)
+        {
+            placeholder.text = "Type your note, then press Enter";
+            placeholder.fontSize = 16;
+        }
+
+        LayoutElement layout = input.GetComponent<LayoutElement>();
+        if (layout)
+            Object.DestroyImmediate(layout);
+
+        RectTransform inputRect = (RectTransform)input.transform;
+        inputRect.anchorMin = new Vector2(0, 1);
+        inputRect.anchorMax = new Vector2(1, 1);
+        inputRect.pivot = new Vector2(0.5f, 1);
+        inputRect.offsetMin = new Vector2(c_margin, -112);
+        inputRect.offsetMax = new Vector2(-c_margin, -82);
+
+        input.onValueChanged.AddListener(popup.UpdateButton);
+        input.onEndEdit.AddListener(popup.OnEndEdit);
+        popup.input = input;
+        popup.defaultSelectable = input;
+
+        popup.button = AddButton(buttonTemplate, panel, "Add", c_margin, popup.Submit);
+        popup.buttonText = popup.button.GetComponentInChildren<Text>();
+
+        return popup;
+    }
+
+    // Tools > Review Notes, after Lyric Editor
+    static void AddToolsMenuEntry()
+    {
+        DropDownMenu tools = System.Array.Find(Object.FindObjectsOfType<DropDownMenu>(), menu => menu.title == "Tools");
+        CustomUnityDropdown dropdown = tools.GetComponent<CustomUnityDropdown>();
+        dropdown.options.Add(new CustomUnityDropdown.OptionData("Review Notes") { toggleCheckEvent = new CustomUnityDropdown.ToggleIsOnEvent(), hideOnSelectItem = true });
+
+        // The list's mask is sized in the scene for the scene's options, and an item below it shows but can't be clicked: make room for one more
+        RectTransform item = (RectTransform)dropdown.template.GetComponentInChildren<Toggle>(true).transform;
+        dropdown.template.sizeDelta += new Vector2(0, item.rect.height);
+
+        UnityEvent openWindow = new UnityEvent();
+        openWindow.AddListener(OpenWindow);
+        UnityEvent[] menuEvents = tools.menuEvent;
+        System.Array.Resize(ref menuEvents, menuEvents.Length + 1);
+        menuEvents[menuEvents.Length - 1] = openWindow;
+        tools.menuEvent = menuEvents;
+
+        // DropDownMenu keeps the dropdown's value one past the last option, so that picking any option changes it and runs the option's
+        // event. The new option took that place: move the value past it again.
+        dropdown.options.Add(new CustomUnityDropdown.OptionData() { text = string.Empty });
+        dropdown.value = dropdown.options.Count - 1;
+        dropdown.options.RemoveAt(dropdown.options.Count - 1);
+    }
+}

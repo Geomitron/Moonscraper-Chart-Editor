@@ -93,7 +93,12 @@ public class PlayingState : SystemManagerState
         else if (MSChartEditorInput.GetInputDown(MSChartEditorInputActions.SongSpeedDecrease))
             editor.uiServices.editorPanels.displayProperties.StepGameSpeed(-1);
 
-        if (MSChartEditorInput.GetInputDown(MSChartEditorInputActions.PlayPause) || MSChartEditorInput.GetInputDown(MSChartEditorInputActions.StartGameplay))
+        if (MSChartEditorInput.GetInputDown(MSChartEditorInputActions.AddReviewNote))
+        {
+            // At the strikeline when the key is pressed; the popup then stops playback
+            ReviewNotesMenus.OpenAddPopup(editor);
+        }
+        else if (MSChartEditorInput.GetInputDown(MSChartEditorInputActions.PlayPause) || MSChartEditorInput.GetInputDown(MSChartEditorInputActions.StartGameplay))
         {
             editor.Stop();
         }

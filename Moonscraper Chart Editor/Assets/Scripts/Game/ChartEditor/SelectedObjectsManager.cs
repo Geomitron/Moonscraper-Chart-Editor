@@ -165,11 +165,13 @@ public class SelectedObjectsManager
     }
 
     // The group a Shift+click range stays in: the current chart's objects in Chart view, and in Song view each side of the
-    // highway, with events on the left, sections on the right, and BPMs and time signatures in the middle
+    // highway, with events and the chart's review notes on the left, sections on the right, and BPMs and time signatures in the middle
     enum ClickGroup { Chart, SyncTrack, Sections, Events }
 
     static ClickGroup GetClickGroup(SongObject songObject)
     {
+        if (songObject is ReviewNote && Globals.viewMode == Globals.ViewMode.Song)
+            return ClickGroup.Events;
         if (songObject is ChartObject)
             return ClickGroup.Chart;
         if (songObject is SyncTrack)
@@ -206,6 +208,8 @@ public class SelectedObjectsManager
                 break;
             default:
                 AddRange(editor.currentSong.events, min, max, range);
+                if (Globals.viewMode == Globals.ViewMode.Song)
+                    AddRange(editor.currentChart.reviewNotes, min, max, range);
                 break;
         }
 
@@ -321,6 +325,7 @@ public class SelectedObjectsManager
         {
             currentSelectedObjects = editor.currentSong.syncTrack.ToArray();
             AddToSelectedObjects(editor.currentSong.eventsAndSections.ToArray());
+            AddToSelectedObjects(editor.currentChart.reviewNotes.ToArray());
         }
     }
 
@@ -373,6 +378,7 @@ public class SelectedObjectsManager
         {
             manipFn(SongObjectHelper.GetRangeCopy(editor.currentSong.syncTrack.ToArray(), rangeMin, rangeMax));
             manipFn(SongObjectHelper.GetRangeCopy(editor.currentSong.eventsAndSections.ToArray(), rangeMin, rangeMax));
+            manipFn(SongObjectHelper.GetRangeCopy(editor.currentChart.reviewNotes.ToArray(), rangeMin, rangeMax));
         }
     }
 }
