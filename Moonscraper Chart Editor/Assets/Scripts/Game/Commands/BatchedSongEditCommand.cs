@@ -88,6 +88,15 @@ public class BatchedSongEditCommand : SongEditCommand
         }
     }
 
+    public override void CollectEditedObjects(List<SongObject> editedObjects)
+    {
+        base.CollectEditedObjects(editedObjects);
+        foreach (SongEditCommand command in commands)
+        {
+            command.CollectEditedObjects(editedObjects);
+        }
+    }
+
     protected override UndoRedoJumpInfo GetUndoRedoJumpInfo()
     {
         SongObject lowestTickSo = null;
@@ -124,7 +133,7 @@ public class BatchedSongEditCommand : SongEditCommand
         if (lowestTickSo != null)
         {
             info.jumpToPos = lowestTickSo.tick;
-            info.viewMode = lowestTickSo.GetType().IsSubclassOf(typeof(ChartObject)) ? Globals.ViewMode.Chart : Globals.ViewMode.Song;
+            info.viewMode = GetUndoRedoViewMode(lowestTickSo);
             info.min = lowestTickSo.tick;
         }
         else
