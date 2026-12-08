@@ -38,6 +38,7 @@ public class AutoSaveSystem : SystemManagerState.System
 
         autosaveSong = editor.CopySongForSaving();
         string sngAutosave = editor.currentSngSong != null ? JsonUtility.ToJson(editor.currentSngSong.CreateAutosave(editor.currentSong)) : null;
+        string reviewNotesAutosave = ReviewNotes.GetAutosaveText(editor.currentSong);
 
         await Task.Run(() =>
         {
@@ -48,6 +49,7 @@ public class AutoSaveSystem : SystemManagerState.System
             {
                 // Written first, so an autosaved chart is never paired with another song's .sng
                 Globals.WriteSngAutosave(sngAutosave);
+                System.IO.File.WriteAllText(Globals.autosaveReviewNotesLocation, reviewNotesAutosave, System.Text.Encoding.UTF8);
 
                 ChartWriter.ErrorReport errorReport;
                 ExportOptions exportOptions = editor.currentSong.defaultExportOptions;

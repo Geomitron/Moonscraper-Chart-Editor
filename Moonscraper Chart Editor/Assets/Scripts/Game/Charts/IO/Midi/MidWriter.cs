@@ -755,6 +755,16 @@ namespace MoonscraperChartEditor.Song.IO
                 SortableBytes offEvent = null;
 
                 uint soloEndTick = chart.chartObjects[chart.chartObjects.Count - 1].tick;   // In order to get a solo event the chart objects needed to have some object in this container, no need to check size, hopefully...
+
+                // Review notes aren't written, so the solo ends at the last object that is
+                for (int i = chart.chartObjects.Count - 1; i >= 0; --i)
+                {
+                    if (chart.chartObjects[i].classID != (int)SongObject.ID.ReviewNote)
+                    {
+                        soloEndTick = chart.chartObjects[i].tick;
+                        break;
+                    }
+                }
                 GetSoloBytes(soloOnEvent, soloEndTick, out onEvent, out offEvent);
 
                 if (onEvent != null && offEvent != null)

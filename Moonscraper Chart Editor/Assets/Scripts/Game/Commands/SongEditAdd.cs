@@ -59,6 +59,10 @@ public class SongEditAdd : SongEditCommand
                 AddChartEvent((ChartEvent)songObject, subActions);
                 break;
 
+            case ((int)SongObject.ID.ReviewNote):
+                AddReviewNote((ReviewNote)songObject, subActions);
+                break;
+
             case ((int)SongObject.ID.BPM):
                 AddBPM((BPM)songObject, subActions);
                 break;
@@ -165,6 +169,14 @@ public class SongEditAdd : SongEditCommand
         TryRecordOverwrite(chartEvent, editor.currentChart.chartObjects, subActions);
 
         AddAndInvokeSubAction(new AddAction(chartEvent), subActions);
+    }
+
+    static void AddReviewNote(ReviewNote reviewNote, IList<BaseAction> subActions)
+    {
+        ChartEditor editor = ChartEditor.Instance;
+        TryRecordOverwrite(reviewNote, editor.currentChart.chartObjects, subActions);
+
+        AddAndInvokeSubAction(new AddAction(reviewNote), subActions);
     }
 
     static void AddBPM(BPM bpm, IList<BaseAction> subActions)

@@ -140,6 +140,7 @@ namespace MoonscraperChartEditor.Song
             Starpower, 
             ChartEvent, 
             DrumRoll,
+            ReviewNote,
         }
     }
 }

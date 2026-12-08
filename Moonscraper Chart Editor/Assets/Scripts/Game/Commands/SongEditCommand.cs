@@ -135,7 +135,15 @@ public abstract class SongEditCommand : ICommand {
         if (editor.toolManager.currentToolId != EditorObjectToolManager.ToolID.Note)
             editor.selectedObjectsManager.currentSelectedObject = null;
 
-        ChartEditor.isDirty = true;
+        // Review notes are kept on this computer, not in the chart, so a change only to them leaves the chart saved
+        List<SongObject> editedObjects = new List<SongObject>();
+        CollectEditedObjects(editedObjects);
+        bool reviewNotesEdited = editedObjects.Exists(so => so is ReviewNote);
+        if (bpmAnchorFixup.Count > 0 || forcedFlagFixup.Count > 0 || editedObjects.Count <= 0 || editedObjects.Exists(so => !(so is ReviewNote)))
+            ChartEditor.isDirty = true;
+
+        if (reviewNotesEdited)
+            ReviewNotes.Record(editor.currentSong);
 
         if (jumpInfo.IsValid)
         {
@@ -144,6 +152,44 @@ public abstract class SongEditCommand : ICommand {
 
         editor.selectedObjectsManager.TryFindAndSelectSongObjects(selectedSongObjects);
         selectedSongObjects.Clear();
+    }
+
+    /// <summary>
+    /// Adds the objects this command adds, deletes or changes.
+    /// </summary>
+    public virtual void CollectEditedObjects(List<SongObject> editedObjects)
+    {
+        editedObjects.AddRange(songObjects);
+        foreach (BaseAction action in subActions)
+        {
+            editedObjects.Add(action.songObject);
+        }
+    }
+
+    /// <summary>
+    /// The view undo and redo show a change in: the view of the lowest object. Review notes show in both views, so they count
+    /// only when nothing else changed, and then the view stays as it is.
+    /// </summary>
+    protected Globals.ViewMode GetUndoRedoViewMode(SongObject lowestTickSo)
+    {
+        SongObject viewObject = lowestTickSo;
+        if (viewObject is ReviewNote)
+        {
+            List<SongObject> editedObjects = new List<SongObject>();
+            CollectEditedObjects(editedObjects);
+
+            viewObject = null;
+            foreach (SongObject so in editedObjects)
+            {
+                if (!(so is ReviewNote) && (viewObject == null || so.tick < viewObject.tick))
+                    viewObject = so;
+            }
+
+            if (viewObject == null)
+                return Globals.viewMode;
+        }
+
+        return viewObject.GetType().IsSubclassOf(typeof(ChartObject)) ? Globals.ViewMode.Chart : Globals.ViewMode.Song;
     }
 
     protected struct UndoRedoJumpInfo
@@ -173,7 +219,7 @@ public abstract class SongEditCommand : ICommand {
         if (lowestTickSo != null)
         {
             info.jumpToPos = lowestTickSo.tick;
-            info.viewMode = lowestTickSo.GetType().IsSubclassOf(typeof(ChartObject)) ? Globals.ViewMode.Chart : Globals.ViewMode.Song;
+            info.viewMode = GetUndoRedoViewMode(lowestTickSo);
             info.min = lowestTickSo.tick;
         }
         else

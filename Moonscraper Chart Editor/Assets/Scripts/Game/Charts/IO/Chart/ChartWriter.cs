@@ -427,6 +427,11 @@ namespace MoonscraperChartEditor.Song.IO
             for (int i = 0; i < list.Count; ++i)
             {
                 SongObject songObject = list[i];
+
+                // Review notes are kept on this computer, never in the chart
+                if (songObject.classID == (int)SongObject.ID.ReviewNote)
+                    continue;
+
                 try
                 {
                     uint tick = (uint)Mathf.Round(songObject.tick * resolutionScaleRatio) + exportOptions.tickOffset;

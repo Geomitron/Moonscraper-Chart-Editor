@@ -71,6 +71,7 @@ public class SongEditModify<T> : SongEditCommand where T : SongObject
                 break;
 
             case SongObject.ID.ChartEvent:
+            case SongObject.ID.ReviewNote:
                 {
                     // Invoke delete and add to ensure we maintain correct sorting, as these can duplicate at the same tick
                     AddAndInvokeSubAction(new DeleteAction(objectToCopyInto), subActions);
@@ -147,6 +148,14 @@ public class SongEditModify<T> : SongEditCommand where T : SongObject
                     return null;
                 }
                 return chart.events[index];
+
+            case SongObject.ID.ReviewNote:
+                index = SongObjectHelper.FindObjectPosition(so as ReviewNote, chart.reviewNotes);
+                if (index == SongObjectHelper.NOTFOUND)
+                {
+                    return null;
+                }
+                return chart.reviewNotes[index];
 
             case SongObject.ID.BPM:
                 index = SongObjectHelper.FindObjectPosition(so as BPM, song.bpms);

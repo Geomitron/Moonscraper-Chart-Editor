@@ -93,6 +93,7 @@ public class AddAction : BaseAction
                 break;
 
             case (int)SongObject.ID.ChartEvent:
+            case (int)SongObject.ID.ReviewNote:
                 chart.Add(songObject as ChartObject, false);
                 break;
 
