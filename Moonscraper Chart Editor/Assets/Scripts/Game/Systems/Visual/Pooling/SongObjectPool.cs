@@ -14,7 +14,8 @@ public abstract class SongObjectPool {
 
     public SongObjectPool(GameObject parent, GameObject prefab, int initialSize)
     {
-        if (!prefab.GetComponentInChildren<SongObjectController>())
+        // Inactive prefabs too, such as a template made at runtime
+        if (!prefab.GetComponentInChildren<SongObjectController>(true))
             throw new System.Exception("No SongObjectController attached to prefab");
 
         pool = new SongObjectController[initialSize];
@@ -23,7 +24,7 @@ public abstract class SongObjectPool {
         {
             GameObject gameObject = GameObject.Instantiate(prefab);
             gameObject.transform.SetParent(parent.transform);
-            pool[i] = gameObject.GetComponentInChildren<SongObjectController>();
+            pool[i] = gameObject.GetComponentInChildren<SongObjectController>(true);
 
             gameObject.SetActive(false);
         }
@@ -83,7 +84,7 @@ public abstract class SongObjectPool {
         {
             GameObject gameObject = GameObject.Instantiate(prefab);
             gameObject.transform.SetParent(parent.transform);
-            array[i] = gameObject.GetComponentInChildren<T>();
+            array[i] = gameObject.GetComponentInChildren<T>(true);
 
             gameObject.SetActive(false);
         }

@@ -339,6 +339,15 @@ public class CursorSelect : ToolObject
                 if (chartObject.tick < maxLimitNonInclusive && PrefabGlobals.HorizontalCollisionCheck(PrefabGlobals.GetCollisionRect(chartObject, 0, offset), areaRect))
                     chartObjectsList.Add(chartObject);
             }
+
+            // The open chart's review notes, which show in both views
+            var reviewNotes = editor.currentChart.reviewNotes;
+            SongObjectHelper.GetRange(reviewNotes, minLimitInclusive, maxLimitNonInclusive, out index, out length);
+            for (int i = index; i < index + length; ++i)
+            {
+                if (reviewNotes[i].tick < maxLimitNonInclusive && PrefabGlobals.HorizontalCollisionCheck(PrefabGlobals.GetCollisionRect(reviewNotes[i]), areaRect))
+                    chartObjectsList.Add(reviewNotes[i]);
+            }
         }
 
         return chartObjectsList.ToArray();

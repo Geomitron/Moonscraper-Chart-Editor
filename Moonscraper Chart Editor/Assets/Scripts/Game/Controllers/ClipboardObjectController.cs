@@ -138,16 +138,23 @@ public class ClipboardObjectController : Snapable {
             }
             uint colliderChartDistance = TickFunctions.TickScaling(clipboard.areaChartPosMax - clipboard.areaChartPosMin, clipboard.resolution, editor.currentSong.resolution);
 
-            editor.globals.ToggleSongViewMode(!clipboard.data[0].GetType().IsSubclassOf(typeof(ChartObject)));
+            // Review notes show in both views, so the other objects decide the view. Review notes alone stay in the view and overwrite only review notes.
+            SongObject firstOtherObject = System.Array.Find(clipboard.data, songObject => !(songObject is ReviewNote));
+            bool reviewNotesOnly = firstOtherObject == null;
+            if (!reviewNotesOnly)
+                editor.globals.ToggleSongViewMode(!firstOtherObject.GetType().IsSubclassOf(typeof(ChartObject)));
 
             {
                 List<SongObject> newObjectsToDelete = new List<SongObject>();
 
                 // Overwrite any objects in the clipboard space
-                if (clipboard.data[0].GetType().IsSubclassOf(typeof(ChartObject)))
+                if (reviewNotesOnly || firstOtherObject.GetType().IsSubclassOf(typeof(ChartObject)))
                 {
                     foreach (ChartObject chartObject in editor.currentChart.chartObjects)
                     {
+                        if (reviewNotesOnly && !(chartObject is ReviewNote))
+                            continue;
+
                         if (chartObject.tick >= chartLocationToPaste && chartObject.tick <= (chartLocationToPaste + colliderChartDistance) && PrefabGlobals.HorizontalCollisionCheck(PrefabGlobals.GetCollisionRect(chartObject), collisionRect))
                         {
                             newObjectsToDelete.Add(chartObject);

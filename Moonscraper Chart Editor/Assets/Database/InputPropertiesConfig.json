@@ -34,6 +34,17 @@
             }
         },
         {
+            "mSChartEditorInputAction": "AddReviewNote",
+            "properties": {
+                "displayName": "Add Review Note",
+                "rebindable": true,
+                "hiddenInLists": false,
+                "anyDirectionAxis": false,
+                "category": 1,
+                "allowSameFrameMultiInput": false
+            }
+        },
+        {
             "mSChartEditorInputAction": "BpmIncrease",
             "properties": {
                 "displayName": "Increase BPM",
