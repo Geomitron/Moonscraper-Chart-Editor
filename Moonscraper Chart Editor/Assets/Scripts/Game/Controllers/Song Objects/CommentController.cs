@@ -23,9 +23,11 @@ public class CommentController : SongObjectController
     const int MAX_LINES = 4;
     const float MIN_HEIGHT_SCALE = 0.8f;        // Of the event flag's height
 
-    // Chart view's lighting dulls the flag's material, so its color goes above full strength to stay orange. The alpha is the event flag's.
-    static readonly Color c_chartViewColor = new Color(2.2f, 0.9f, 0);
-    static readonly Color c_songViewColor = new Color(1, 0.5f, 0);
+    // The flag is unlit, so no light or glow shows it differently in the two views. Chart view's only light (the Chart Object Light)
+    // grazes the flag and the glow pass adds white, which turned the lit material grey there, while Song view's lit material showed
+    // as the orange below. The color is the one the lit material showed over the background in Song view; the alpha is the event flag's.
+    const string UNLIT_SHADER = "Sprites/Default";
+    static readonly Color c_color = new Color(0.55f, 0.38f, 0.2f);
 
     Transform visual;
     Renderer visualRenderer;
@@ -61,6 +63,13 @@ public class CommentController : SongObjectController
         baseTextSize = textRect.sizeDelta;
         alpha = visualRenderer.sharedMaterial.GetColor("_Color").a;
 
+        Shader unlit = Shader.Find(UNLIT_SHADER);
+        if (unlit != null)
+            visualRenderer.material.shader = unlit;
+        Color color = c_color;
+        color.a = alpha;
+        visualRenderer.material.SetColor("_Color", color);
+
         text.enableAutoSizing = false;
         text.fontSize = FONT_SIZE;
         text.enableWordWrapping = true;
@@ -94,9 +103,6 @@ public class CommentController : SongObjectController
             child.gameObject.layer = layer;
         }
 
-        Color color = viewMode == Globals.ViewMode.Chart ? c_chartViewColor : c_songViewColor;
-        color.a = alpha;
-        visualRenderer.material.SetColor("_Color", color);
         shownViewMode = viewMode;
     }
 
