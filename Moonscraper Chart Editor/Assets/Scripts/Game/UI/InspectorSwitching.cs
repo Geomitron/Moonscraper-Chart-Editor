@@ -56,9 +56,9 @@ public class InspectorSwitching : MonoBehaviour {
     void Update() {
         if ((editor.toolManager.currentToolId == EditorObjectToolManager.ToolID.Cursor) && editor.selectedObjectsManager.currentSelectedObjects.Count > 1)
         {
-            // Song view has a panel only for several events
+            // Song view has a panel only for several events without a review note
             GameObject groupPanel = groupSelectInspector;
-            if (Globals.viewMode == Globals.ViewMode.Song && EventGroupSelectPanelController.HasSeveralEvents(editor.selectedObjectsManager.currentSelectedObjects))
+            if (Globals.viewMode == Globals.ViewMode.Song && EventGroupSelectPanelController.ShowsFor(editor.selectedObjectsManager.currentSelectedObjects))
                 groupPanel = eventGroupSelectInspector;
 
             if (!currentPropertiesPanel || currentPropertiesPanel != groupPanel)
