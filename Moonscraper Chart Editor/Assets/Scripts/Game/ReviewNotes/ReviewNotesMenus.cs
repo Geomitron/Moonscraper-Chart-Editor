@@ -139,7 +139,7 @@ public static class ReviewNotesMenus
 
         ReviewNotesWindow window = frame.AddComponent<ReviewNotesWindow>();
         window.mouseArea = panel;
-        title.text = "Review Notes";
+        title.text = "Comments";
         closeButton.onClick.AddListener(window.Disable);
 
         // The list fills the window above its buttons
@@ -151,7 +151,7 @@ public static class ReviewNotesMenus
         reportText.supportRichText = false;
         window.listText = reportText;
 
-        window.copyButton = AddButton(buttonTemplate, panel, "Copy Notes", c_margin, window.CopyNotes);
+        window.copyButton = AddButton(buttonTemplate, panel, "Copy All", c_margin, window.CopyAll);
         window.deleteAllButton = AddButton(buttonTemplate, panel, "Delete All", c_margin * 2 + c_buttonWidth, window.DeleteAll);
 
         return window;
@@ -207,7 +207,7 @@ public static class ReviewNotesMenus
         Text placeholder = input.placeholder as Text;
         if (placeholder != null)
         {
-            placeholder.text = "Type your note, then press Enter";
+            placeholder.text = "Type your comment, then press Enter";
             placeholder.fontSize = 16;
         }
 
@@ -233,12 +233,12 @@ public static class ReviewNotesMenus
         return popup;
     }
 
-    // Tools > Review Notes, after Lyric Editor
+    // Tools > Comments, after Lyric Editor
     static void AddToolsMenuEntry()
     {
         DropDownMenu tools = System.Array.Find(Object.FindObjectsOfType<DropDownMenu>(), menu => menu.title == "Tools");
         CustomUnityDropdown dropdown = tools.GetComponent<CustomUnityDropdown>();
-        dropdown.options.Add(new CustomUnityDropdown.OptionData("Review Notes") { toggleCheckEvent = new CustomUnityDropdown.ToggleIsOnEvent(), hideOnSelectItem = true });
+        dropdown.options.Add(new CustomUnityDropdown.OptionData("Comments") { toggleCheckEvent = new CustomUnityDropdown.ToggleIsOnEvent(), hideOnSelectItem = true });
 
         // The list's mask is sized in the scene for the scene's options, and an item below it shows but can't be clicked: make room for one more
         RectTransform item = (RectTransform)dropdown.template.GetComponentInChildren<Toggle>(true).transform;

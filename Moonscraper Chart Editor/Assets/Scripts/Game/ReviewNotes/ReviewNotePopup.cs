@@ -24,7 +24,7 @@ public class ReviewNotePopup : DisplayMenu
     {
         editedNote = null;
         this.tick = tick;
-        titleText.text = "Add Review Note";
+        titleText.text = "Add Comment";
         buttonText.text = "Add";
         input.text = string.Empty;
         caretToEnd = true;
@@ -35,7 +35,7 @@ public class ReviewNotePopup : DisplayMenu
     {
         editedNote = note;
         tick = note.tick;
-        titleText.text = "Edit Review Note";
+        titleText.text = "Edit Comment";
         buttonText.text = "Save";
         input.text = note.text;
         caretToEnd = true;
