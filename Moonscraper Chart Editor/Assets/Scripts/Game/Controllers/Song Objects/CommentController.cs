@@ -6,14 +6,14 @@ using TMPro;
 using MoonscraperChartEditor.Song;
 
 /// <summary>
-/// A review note's orange flag, made from the global event flag and as see-through as it: in both views, on a pole whose foot
-/// touches the highway's left edge at the note's tick, with up to four lines of the note at an event flag's width, then "…".
-/// Flags at one tick stack up from the highway as event flags do, a note's above the tick's global events in Song view.
-/// Releasing a click on the flag without dragging it opens the note's edit popup.
+/// A comment's orange flag, made from the global event flag and as see-through as it: in both views, on a pole whose foot
+/// touches the highway's left edge at the comment's tick, with up to four lines of the comment at an event flag's width, then "…".
+/// Flags at one tick stack up from the highway as event flags do, a comment's above the tick's global events in Song view.
+/// Releasing a click on the flag without dragging it opens the comment's edit popup.
 /// </summary>
-public class ReviewNoteController : SongObjectController
+public class CommentController : SongObjectController
 {
-    public ReviewNote reviewNote { get { return (ReviewNote)songObject; } set { Init(value, this); } }
+    public Comment comment { get { return (Comment)songObject; } set { Init(value, this); } }
     public const float position = EventController.position;
 
     const float WIDTH_SCALE = 1.15f;            // Of the event flag's width
@@ -73,16 +73,16 @@ public class ReviewNoteController : SongObjectController
 
     public override void UpdateSongObject()
     {
-        if (!initialised || reviewNote.chart == null)
+        if (!initialised || comment.chart == null)
             return;
 
         if (shownViewMode != Globals.viewMode)
             ShowInView(Globals.viewMode);
 
-        if (shownText != reviewNote.text)
-            Layout(reviewNote.text);
+        if (shownText != comment.text)
+            Layout(comment.text);
 
-        transform.position = new Vector3(CHART_CENTER_POS + position, desiredWorldYPosition, GetOffset(editor, reviewNote));
+        transform.position = new Vector3(CHART_CENTER_POS + position, desiredWorldYPosition, GetOffset(editor, comment));
     }
 
     // Each view's camera and mouse see only their own layer
@@ -100,8 +100,8 @@ public class ReviewNoteController : SongObjectController
         shownViewMode = viewMode;
     }
 
-    // Sizes the flag to the note's lines, up to four, and the click area to the flag
-    void Layout(string noteText)
+    // Sizes the flag to the comment's lines, up to four, and the click area to the flag
+    void Layout(string commentText)
     {
         float width = baseTextSize.x * WIDTH_SCALE;
 
@@ -110,8 +110,8 @@ public class ReviewNoteController : SongObjectController
         text.ForceMeshUpdate();
         float lineHeight = text.textInfo.lineInfo[0].lineHeight;
 
-        // The text area holds four lines, so a longer note ends its fourth line with "…"
-        text.text = noteText;
+        // The text area holds four lines, so a longer comment ends its fourth line with "…"
+        text.text = commentText;
         textRect.sizeDelta = new Vector2(width, lineHeight * MAX_LINES + TEXT_VERTICAL_PADDING);
         text.ForceMeshUpdate();
         int lines = Mathf.Clamp(text.textInfo.lineCount, 1, MAX_LINES);
@@ -136,30 +136,30 @@ public class ReviewNoteController : SongObjectController
         float flagHeight = flagBounds.size.z;
         stackSpacing = EventController.OFFSET_SPACING - flagHeight * (1 - 1 / h);
 
-        shownText = noteText;
+        shownText = commentText;
     }
 
     /// <summary>
     /// The flag's height in its tick's stack. Event flags stack up from the highway with the last at the tick lowest
-    /// (EventController.GetOffset); in Song view the notes, on the same side, go on above them in the same order.
+    /// (EventController.GetOffset); in Song view the comments, on the same side, go on above them in the same order.
     /// </summary>
-    public static float GetOffset(ChartEditor editor, ReviewNote reviewNote)
+    public static float GetOffset(ChartEditor editor, Comment comment)
     {
         float offset = EventController.BASE_OFFSET;
         int index, length;
 
         if (Globals.viewMode == Globals.ViewMode.Song)
         {
-            SongObjectHelper.GetRange(editor.currentSong.events, reviewNote.tick, reviewNote.tick, out index, out length);
+            SongObjectHelper.GetRange(editor.currentSong.events, comment.tick, comment.tick, out index, out length);
             offset += length * EventController.OFFSET_SPACING;
         }
 
-        var reviewNotes = editor.currentChart.reviewNotes;
-        SongObjectHelper.GetRange(reviewNotes, reviewNote.tick, reviewNote.tick, out index, out length);
-        for (int i = index + length - 1; i >= index && reviewNotes[i] != reviewNote; --i)
+        var comments = editor.currentChart.comments;
+        SongObjectHelper.GetRange(comments, comment.tick, comment.tick, out index, out length);
+        for (int i = index + length - 1; i >= index && comments[i] != comment; --i)
         {
-            // A note without a flag yet takes an event flag's space until its flag is laid out
-            ReviewNoteController below = reviewNotes[i].controller as ReviewNoteController;
+            // A comment without a flag yet takes an event flag's space until its flag is laid out
+            CommentController below = comments[i].controller as CommentController;
             offset += below != null && below.shownText != null ? below.stackSpacing : EventController.OFFSET_SPACING;
         }
 
@@ -170,7 +170,7 @@ public class ReviewNoteController : SongObjectController
     {
         base.OnSelectableMouseDown();
 
-        // A plain click selects the note, and releasing it without dragging opens the popup. A drag moves the note and sends no release.
+        // A plain click selects the comment, and releasing it without dragging opens the popup. A drag moves the comment and sends no release.
         releaseOpensPopup = editor.toolManager.currentToolId == EditorObjectToolManager.ToolID.Cursor && editor.currentState == ChartEditor.State.Editor
             && Input.GetMouseButtonDown(0) && !Input.GetMouseButton(1) && !Globals.clickModifierInputActive && !Globals.secondaryInputActive;
     }
@@ -185,8 +185,8 @@ public class ReviewNoteController : SongObjectController
             editor.selectedObjectsManager.currentSelectedObject = songObject;
 
             // Opening a menu changes the editor's state, which can't happen while MouseMonitor runs among the state's systems
-            ReviewNote note = reviewNote;
-            editor.QueueInterruptTask(() => ReviewNotesMenus.OpenEditPopup(note));
+            Comment commentToEdit = comment;
+            editor.QueueInterruptTask(() => CommentsMenus.OpenEditPopup(commentToEdit));
         }
     }
 }

@@ -16,7 +16,7 @@ public class GroupMove : ToolObject
     List<Starpower> starpowerToEnable = new List<Starpower>();
     List<DrumRoll> drumRollsToEnable = new List<DrumRoll>();
     List<ChartEvent> chartEventsToEnable = new List<ChartEvent>();
-    List<ReviewNote> reviewNotesToEnable = new List<ReviewNote>();
+    List<Comment> commentsToEnable = new List<Comment>();
     List<BPM> bpmsToEnable = new List<BPM>();
     List<TimeSignature> timeSignaturesToEnable = new List<TimeSignature>();
     List<Section> sectionsToEnable = new List<Section>();
@@ -97,7 +97,7 @@ public class GroupMove : ToolObject
                 editor.songObjectPoolManager.EnableSP(starpowerToEnable);
                 editor.songObjectPoolManager.EnableDrumRoll(drumRollsToEnable);
                 editor.songObjectPoolManager.EnableChartEvents(chartEventsToEnable);
-                editor.songObjectPoolManager.EnableReviewNotes(reviewNotesToEnable);
+                editor.songObjectPoolManager.EnableComments(commentsToEnable);
                 editor.songObjectPoolManager.EnableBPM(bpmsToEnable);
                 editor.songObjectPoolManager.EnableTS(timeSignaturesToEnable);
                 editor.songObjectPoolManager.EnableSections(sectionsToEnable);
@@ -137,7 +137,7 @@ public class GroupMove : ToolObject
         starpowerToEnable.Clear();
         drumRollsToEnable.Clear();
         chartEventsToEnable.Clear();
-        reviewNotesToEnable.Clear();
+        commentsToEnable.Clear();
         bpmsToEnable.Clear();
         timeSignaturesToEnable.Clear();
         sectionsToEnable.Clear();
@@ -209,7 +209,7 @@ public class GroupMove : ToolObject
         starpowerToEnable.AddRange(movingSongObjects.OfType<Starpower>());
         drumRollsToEnable.AddRange(movingSongObjects.OfType<DrumRoll>());
         chartEventsToEnable.AddRange(movingSongObjects.OfType<ChartEvent>());
-        reviewNotesToEnable.AddRange(movingSongObjects.OfType<ReviewNote>());
+        commentsToEnable.AddRange(movingSongObjects.OfType<Comment>());
         bpmsToEnable.AddRange(movingSongObjects.OfType<BPM>());
         timeSignaturesToEnable.AddRange(movingSongObjects.OfType<TimeSignature>().ToArray());
         sectionsToEnable.AddRange(movingSongObjects.OfType<Section>().ToArray());

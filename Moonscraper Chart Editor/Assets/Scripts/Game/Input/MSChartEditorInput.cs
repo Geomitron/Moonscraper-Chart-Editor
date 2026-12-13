@@ -23,7 +23,7 @@ public enum MSChartEditorInputActions
     ActionHistoryUndo,
 
     AddSongObject,
-    AddReviewNote,
+    AddComment,
 
     BpmIncrease,
     BpmDecrease,

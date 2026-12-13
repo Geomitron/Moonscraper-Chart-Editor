@@ -22,7 +22,7 @@ public class Globals : MonoBehaviour {
     public static string autosaveIniLocation;           // The autosave's song.ini
     public static string sngAutosaveLocation;           // What the autosave needs to restore a song opened from a .sng
     public static string sngSaveJournalLocation;        // An unfinished .sng save
-    public static string autosaveReviewNotesLocation;   // The autosaved song's review notes
+    public static string autosaveCommentsLocation;   // The autosaved song's comments
     static string workingDirectory = string.Empty;
     public static string realWorkingDirectory { get { return workingDirectory; } }
 
@@ -85,7 +85,7 @@ public class Globals : MonoBehaviour {
         autosaveIniLocation = Application.persistentDataPath + "/autosave_song.ini";
         sngAutosaveLocation = Application.persistentDataPath + "/autosave_sng.json";
         sngSaveJournalLocation = Application.persistentDataPath + "/sng_save.journal";
-        autosaveReviewNotesLocation = Application.persistentDataPath + "/autosave_review_notes.json";
+        autosaveCommentsLocation = Application.persistentDataPath + "/autosave_comments.json";
 
         viewMode = ViewMode.Chart;
         editor = ChartEditor.Instance;
@@ -105,7 +105,7 @@ public class Globals : MonoBehaviour {
         LoadGameSettings();
         AudioOverrides.Load(Application.persistentDataPath + "/audio_overrides.json");
         StemMute.Load(Application.persistentDataPath + "/stem_mute.json");
-        ReviewNotes.Load(Application.persistentDataPath + "/review_notes.json");
+        Comments.Load(Application.persistentDataPath + "/comments.json");
         Localiser.LocaliseScene();
 
         localEvents = LoadCommonEvents(Path.Combine(CONFIG_FOLDER, "local_events.txt"));
@@ -116,7 +116,7 @@ public class Globals : MonoBehaviour {
 
     void Start()
     {
-        ReviewNotesMenus.Setup(editor);
+        CommentsMenus.Setup(editor);
         StartCoroutine(AutosaveCheck());
     }
 
@@ -262,8 +262,8 @@ public class Globals : MonoBehaviour {
         if (File.Exists(sngAutosaveLocation))
             File.Delete(sngAutosaveLocation);
 
-        if (File.Exists(autosaveReviewNotesLocation))
-            File.Delete(autosaveReviewNotesLocation);
+        if (File.Exists(autosaveCommentsLocation))
+            File.Delete(autosaveCommentsLocation);
     }
     
     void Update()

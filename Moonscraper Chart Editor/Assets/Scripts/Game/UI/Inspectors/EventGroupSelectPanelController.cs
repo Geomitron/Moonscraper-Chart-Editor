@@ -6,13 +6,13 @@ using Event = MoonscraperChartEditor.Song.Event;
 // Song view's panel for a selection of several global events (lyrics, phrase markers and the rest)
 public class EventGroupSelectPanelController : MonoBehaviour
 {
-    // Several events and no review note: Equal Spacing doesn't move review notes, so a selection with one shows no panel
+    // Several events and no comment: Equal Spacing doesn't move comments, so a selection with one shows no panel
     public static bool ShowsFor(IList<SongObject> songObjects)
     {
         int events = 0;
         foreach (SongObject songObject in songObjects)
         {
-            if (songObject.classID == (int)SongObject.ID.ReviewNote)
+            if (songObject.classID == (int)SongObject.ID.Comment)
                 return false;
             if (songObject.classID == (int)SongObject.ID.Event)
                 ++events;

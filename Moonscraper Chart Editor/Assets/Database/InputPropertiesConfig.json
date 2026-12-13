@@ -34,7 +34,7 @@
             }
         },
         {
-            "mSChartEditorInputAction": "AddReviewNote",
+            "mSChartEditorInputAction": "AddComment",
             "properties": {
                 "displayName": "Add Comment",
                 "rebindable": true,

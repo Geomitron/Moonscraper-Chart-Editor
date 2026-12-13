@@ -75,7 +75,7 @@
             }
         },
         {
-            "action": "AddReviewNote",
+            "action": "AddComment",
             "input": {
                 "kbMaps": [
                     {

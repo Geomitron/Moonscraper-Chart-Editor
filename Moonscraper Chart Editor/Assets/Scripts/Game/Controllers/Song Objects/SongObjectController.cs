@@ -152,8 +152,8 @@ public abstract class SongObjectController : SelectableClick {
             case (SongObject.ID.Event):
                 position = EventController.position;
                 break;
-            case (SongObject.ID.ReviewNote):
-                position = ReviewNoteController.position;
+            case (SongObject.ID.Comment):
+                position = CommentController.position;
                 break;
             default:
                 position = 0;
