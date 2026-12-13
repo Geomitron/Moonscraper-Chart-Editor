@@ -265,8 +265,8 @@ public static class ReviewNotes
     }
 
     /// <summary>
-    /// Every chart's review notes as one list to copy: the artist and the song's name, then each chart's name above its notes by time,
-    /// each with its time in the Copied Time Format setting. Charts without notes are left out.
+    /// Every chart's review notes as one list to copy: "<artist> - <name>", with "Unknown Artist" and "Unknown Name" for what's missing,
+    /// then each chart's name above its notes by time, each with its time in the Copied Time Format setting. Charts without notes are left out.
     /// </summary>
     public static string GetCopiedList(Song song)
     {
@@ -275,10 +275,7 @@ public static class ReviewNotes
 
         string artist = song.iniProperties.Get("artist").Trim();
         string name = song.name.Trim();
-        if (artist != string.Empty && name != string.Empty)
-            list.Append(artist + " - " + name);
-        else
-            list.Append(artist + name);
+        list.Append((artist != string.Empty ? artist : "Unknown Artist") + " - " + (name != string.Empty ? name : "Unknown Name"));
 
         foreach (var instrument in c_instrumentMenu)
         {
@@ -288,9 +285,7 @@ public static class ReviewNotes
                 if (chart.reviewNotes.Count <= 0)
                     continue;
 
-                if (list.Length > 0)
-                    list.Append(lineEnding + lineEnding);
-
+                list.Append(lineEnding + lineEnding);
                 list.Append(difficulty.ToString() + " " + instrument.Value);
                 foreach (ReviewNote note in chart.reviewNotes)
                 {
