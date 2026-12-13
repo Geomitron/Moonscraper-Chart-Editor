@@ -36,7 +36,7 @@
         {
             "mSChartEditorInputAction": "AddReviewNote",
             "properties": {
-                "displayName": "Add Review Note",
+                "displayName": "Add Comment",
                 "rebindable": true,
                 "hiddenInLists": false,
                 "anyDirectionAxis": false,
