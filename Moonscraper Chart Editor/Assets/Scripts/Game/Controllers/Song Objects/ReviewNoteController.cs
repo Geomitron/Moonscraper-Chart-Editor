@@ -17,9 +17,9 @@ public class ReviewNoteController : SongObjectController
     public const float position = EventController.position;
 
     const float WIDTH_SCALE = 1.15f;            // Of the event flag's width
-    const float FONT_SIZE = 3.0f;
-    const float TEXT_MARGIN = 0.25f;            // Left and right, in the text's units
-    const float TEXT_VERTICAL_PADDING = 0.15f;  // Above and below the lines, in the text's units
+    const float FONT_SIZE = 2.4f;
+    const float TEXT_MARGIN = 0.1f;             // Left and right, in the text's units
+    const float TEXT_VERTICAL_PADDING = 0.08f;  // Above and below the lines, in the text's units
     const int MAX_LINES = 4;
     const float MIN_HEIGHT_SCALE = 0.8f;        // Of the event flag's height
 
