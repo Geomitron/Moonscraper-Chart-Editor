@@ -4,16 +4,16 @@
 using UnityEngine;
 using MoonscraperChartEditor.Song;
 
-public class ReviewNotePool : SongObjectPool
+public class CommentPool : SongObjectPool
 {
-    public ReviewNotePool(GameObject parent, GameObject prefab, int initialSize) : base(parent, prefab, initialSize)
+    public CommentPool(GameObject parent, GameObject prefab, int initialSize) : base(parent, prefab, initialSize)
     {
-        if (!prefab.GetComponentInChildren<ReviewNoteController>(true))
-            throw new System.Exception("No ReviewNoteController attached to prefab");
+        if (!prefab.GetComponentInChildren<CommentController>(true))
+            throw new System.Exception("No CommentController attached to prefab");
     }
 
     /// <summary>
-    /// The review note flag, made from the global event flag: its controller swapped for a ReviewNoteController, and the flag
+    /// The comment flag, made from the global event flag: its controller swapped for a CommentController, and the flag
     /// itself the only click area. The template stays inactive under the parent.
     /// </summary>
     public static GameObject CreateTemplate(GameObject songEventPrefab, GameObject parent)
@@ -23,7 +23,7 @@ public class ReviewNotePool : SongObjectPool
         GameObject template = Object.Instantiate(songEventPrefab, parent.transform);
         songEventPrefab.SetActive(wasActive);
 
-        template.name = "3D Review Note";
+        template.name = "3D Comment";
         Object.DestroyImmediate(template.GetComponent<EventController>());
         foreach (Collider collider in template.GetComponentsInChildren<Collider>(true))
         {
@@ -31,17 +31,17 @@ public class ReviewNotePool : SongObjectPool
                 Object.DestroyImmediate(collider);
         }
 
-        template.AddComponent<ReviewNoteController>();
+        template.AddComponent<CommentController>();
 
         return template;
     }
 
     protected override void Assign(SongObjectController sCon, SongObject songObject)
     {
-        ReviewNoteController controller = sCon as ReviewNoteController;
+        CommentController controller = sCon as CommentController;
 
         // Assign pooled objects
-        controller.reviewNote = (ReviewNote)songObject;
+        controller.comment = (Comment)songObject;
         controller.gameObject.SetActive(true);
     }
 }

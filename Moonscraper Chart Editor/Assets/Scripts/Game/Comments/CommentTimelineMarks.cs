@@ -7,10 +7,10 @@ using UnityEngine.UI;
 using MoonscraperChartEditor.Song;
 
 /// <summary>
-/// An orange mark on the left half of the timeline bar for each of the open chart's review notes. The marks take no clicks, so a click
+/// An orange mark on the left half of the timeline bar for each of the open chart's comments. The marks take no clicks, so a click
 /// on one does what a click anywhere on the bar does.
 /// </summary>
-public class ReviewNoteTimelineMarks : MonoBehaviour
+public class CommentTimelineMarks : MonoBehaviour
 {
     static readonly Color c_markColor = new Color(1, 0.5f, 0, 1);
     const float MARK_HEIGHT = 3;
@@ -20,13 +20,13 @@ public class ReviewNoteTimelineMarks : MonoBehaviour
     RectTransform timelineRect;
     readonly List<RectTransform> marks = new List<RectTransform>();
 
-    public static ReviewNoteTimelineMarks Create(TimelineHandler timeline)
+    public static CommentTimelineMarks Create(TimelineHandler timeline)
     {
-        GameObject marksObject = new GameObject("Review Note Indicators", typeof(RectTransform));
+        GameObject marksObject = new GameObject("Comment Indicators", typeof(RectTransform));
         marksObject.transform.SetParent(timeline.transform.parent, false);
         marksObject.transform.localPosition = Vector3.zero;
 
-        ReviewNoteTimelineMarks marks = marksObject.AddComponent<ReviewNoteTimelineMarks>();
+        CommentTimelineMarks marks = marksObject.AddComponent<CommentTimelineMarks>();
         marks.editor = ChartEditor.Instance;
         marks.timeline = timeline;
         marks.timelineRect = timeline.GetComponent<RectTransform>();
@@ -56,9 +56,9 @@ public class ReviewNoteTimelineMarks : MonoBehaviour
 
         if (songLength > 0)
         {
-            foreach (ReviewNote note in editor.currentChart.reviewNotes)
+            foreach (Comment comment in editor.currentChart.comments)
             {
-                float time = song.TickToTime(note.tick, song.resolution);
+                float time = song.TickToTime(comment.tick, song.resolution);
                 if (time > songLength)
                     break;
 
@@ -82,7 +82,7 @@ public class ReviewNoteTimelineMarks : MonoBehaviour
 
     RectTransform CreateMark()
     {
-        GameObject markObject = new GameObject("Review Note Mark", typeof(RectTransform));
+        GameObject markObject = new GameObject("Comment Mark", typeof(RectTransform));
         markObject.transform.SetParent(transform, false);
         Image line = markObject.AddComponent<Image>();
         line.color = c_markColor;

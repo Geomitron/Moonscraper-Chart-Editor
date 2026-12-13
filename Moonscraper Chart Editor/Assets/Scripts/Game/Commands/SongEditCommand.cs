@@ -135,15 +135,15 @@ public abstract class SongEditCommand : ICommand {
         if (editor.toolManager.currentToolId != EditorObjectToolManager.ToolID.Note)
             editor.selectedObjectsManager.currentSelectedObject = null;
 
-        // Review notes are kept on this computer, not in the chart, so a change only to them leaves the chart saved
+        // Comments are kept on this computer, not in the chart, so a change only to them leaves the chart saved
         List<SongObject> editedObjects = new List<SongObject>();
         CollectEditedObjects(editedObjects);
-        bool reviewNotesEdited = editedObjects.Exists(so => so is ReviewNote);
-        if (bpmAnchorFixup.Count > 0 || forcedFlagFixup.Count > 0 || editedObjects.Count <= 0 || editedObjects.Exists(so => !(so is ReviewNote)))
+        bool commentsEdited = editedObjects.Exists(so => so is Comment);
+        if (bpmAnchorFixup.Count > 0 || forcedFlagFixup.Count > 0 || editedObjects.Count <= 0 || editedObjects.Exists(so => !(so is Comment)))
             ChartEditor.isDirty = true;
 
-        if (reviewNotesEdited)
-            ReviewNotes.Record(editor.currentSong);
+        if (commentsEdited)
+            Comments.Record(editor.currentSong);
 
         if (jumpInfo.IsValid)
         {
@@ -167,13 +167,13 @@ public abstract class SongEditCommand : ICommand {
     }
 
     /// <summary>
-    /// The view undo and redo show a change in: the view of the lowest object. Review notes show in both views, so they count
+    /// The view undo and redo show a change in: the view of the lowest object. Comments show in both views, so they count
     /// only when nothing else changed, and then the view stays as it is.
     /// </summary>
     protected Globals.ViewMode GetUndoRedoViewMode(SongObject lowestTickSo)
     {
         SongObject viewObject = lowestTickSo;
-        if (viewObject is ReviewNote)
+        if (viewObject is Comment)
         {
             List<SongObject> editedObjects = new List<SongObject>();
             CollectEditedObjects(editedObjects);
@@ -181,7 +181,7 @@ public abstract class SongEditCommand : ICommand {
             viewObject = null;
             foreach (SongObject so in editedObjects)
             {
-                if (!(so is ReviewNote) && (viewObject == null || so.tick < viewObject.tick))
+                if (!(so is Comment) && (viewObject == null || so.tick < viewObject.tick))
                     viewObject = so;
             }
 

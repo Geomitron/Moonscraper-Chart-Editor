@@ -632,7 +632,7 @@ public class ChartEditor : UnitySingleton<ChartEditor>
         currentUnpackFolder = null;
         currentSongAudio.DeleteUnpackFolders(currentUnpackFolder);
         currentSong = CreateNewSong();
-        ReviewNotes.OpenSong(currentSong, string.Empty);
+        Comments.OpenSong(currentSong, string.Empty);
 
         sessionFlags &= ~ChartEditorSessionFlags.CurrentChartSavedInProprietyFormat;
 
@@ -738,7 +738,7 @@ public class ChartEditor : UnitySingleton<ChartEditor>
         {
             Debug.Log("Saving to file- " + System.IO.Path.GetFullPath(filename));
             StemMute.SaveChartAs(filename);
-            ReviewNotes.SaveSongAs(currentSong, filename);
+            Comments.SaveSongAs(currentSong, filename);
 
             // A failed .sng save marks the song dirty again, so this comes first
             isDirty = false;
@@ -905,9 +905,9 @@ public class ChartEditor : UnitySingleton<ChartEditor>
 
         isDirty = false;
 
-        // Review notes are kept by the opened file's path, a .mid's and a .sng's too. An autosave brings back the notes it was made with.
-        string reviewNotesPath = newSngSong != null ? newSngSong.path : recordLastLoaded ? currentFileName : string.Empty;
-        ReviewNotes.OpenSong(newSong, reviewNotesPath, recordLastLoaded ? null : Globals.autosaveReviewNotesLocation);
+        // Comments are kept by the opened file's path, a .mid's and a .sng's too. An autosave brings back the comments it was made with.
+        string commentsPath = newSngSong != null ? newSngSong.path : recordLastLoaded ? currentFileName : string.Empty;
+        Comments.OpenSong(newSong, commentsPath, recordLastLoaded ? null : Globals.autosaveCommentsLocation);
 
         if (mid)
         {

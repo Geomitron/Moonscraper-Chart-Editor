@@ -67,9 +67,9 @@ public class EditorState : SystemManagerState
         if (editor.groupMove.movementInProgress)
             return;
 
-        if (MSChartEditorInput.GetInputDown(MSChartEditorInputActions.AddReviewNote))
+        if (MSChartEditorInput.GetInputDown(MSChartEditorInputActions.AddComment))
         {
-            ReviewNotesMenus.OpenAddPopup(editor);
+            CommentsMenus.OpenAddPopup(editor);
             return;
         }
 

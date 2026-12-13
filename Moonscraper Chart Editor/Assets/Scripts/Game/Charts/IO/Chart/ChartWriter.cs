@@ -428,8 +428,8 @@ namespace MoonscraperChartEditor.Song.IO
             {
                 SongObject songObject = list[i];
 
-                // Review notes are kept on this computer, never in the chart
-                if (songObject.classID == (int)SongObject.ID.ReviewNote)
+                // Comments are kept on this computer, never in the chart
+                if (songObject.classID == (int)SongObject.ID.Comment)
                     continue;
 
                 try

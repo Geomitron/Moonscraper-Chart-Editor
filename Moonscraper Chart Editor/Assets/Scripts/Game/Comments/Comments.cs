@@ -10,15 +10,15 @@ using MoonscraperEngine;
 using MoonscraperChartEditor.Song;
 
 /// <summary>
-/// Keeps review notes on this computer, in review_notes.json in Moonscraper's settings folder, never in the chart's files.
-/// Each opened file (a .chart, a .mid or a .sng, by its full path) has an entry with each chart's notes, and every change is written at once.
-/// A new chart keeps its notes in the editor until its first save. Saving to another file copies the open song's notes there, added to the
-/// notes that file already has, and the old file keeps its own.
+/// Keeps comments on this computer, in comments.json in Moonscraper's settings folder, never in the chart's files.
+/// Each opened file (a .chart, a .mid or a .sng, by its full path) has an entry with each chart's comments, and every change is written at once.
+/// A new chart keeps its comments in the editor until its first save. Saving to another file copies the open song's comments there, added to the
+/// comments that file already has, and the old file keeps its own.
 /// </summary>
-public static class ReviewNotes
+public static class Comments
 {
     [Serializable]
-    class SavedNote
+    class SavedComment
     {
         public string instrument;       // Song.Instrument name
         public string difficulty;       // Song.Difficulty name
@@ -31,7 +31,7 @@ public static class ReviewNotes
     {
         public string path;             // The file's full path, with its extension
         public float resolution;        // The song's resolution, which the ticks are in
-        public List<SavedNote> notes = new List<SavedNote>();
+        public List<SavedComment> comments = new List<SavedComment>();
     }
 
     [Serializable]
@@ -61,7 +61,7 @@ public static class ReviewNotes
     static string s_openFile = string.Empty;        // The open song's file, or empty if it hasn't been saved yet
 
     /// <summary>
-    /// The open song's review notes changed, or another song was opened.
+    /// The open song's comments changed, or another song was opened.
     /// </summary>
     public static event Action changed;
 
@@ -77,15 +77,15 @@ public static class ReviewNotes
         }
         catch (Exception e)
         {
-            Logger.LogException(e, "Unable to load review notes");
+            Logger.LogException(e, "Unable to load comments");
         }
     }
 
     /// <summary>
-    /// Adds the notes kept for the opened file to the song's charts, before the song is shown.
+    /// Adds the comments kept for the opened file to the song's charts, before the song is shown.
     /// </summary>
     /// <param name="path">The opened file, or empty for a new chart and an autosave</param>
-    /// <param name="autosavePath">For an autosave being recovered: the notes saved with it, or null</param>
+    /// <param name="autosavePath">For an autosave being recovered: the comments saved with it, or null</param>
     public static void OpenSong(Song song, string path, string autosavePath = null)
     {
         s_openFile = path == string.Empty ? string.Empty : Path.GetFullPath(path);
@@ -93,7 +93,7 @@ public static class ReviewNotes
         SavedFile saved = null;
         if (s_openFile == string.Empty && autosavePath != null)
         {
-            // An autosave of a saved file goes on with that file's notes, which every change wrote. A new chart's autosave has its own.
+            // An autosave of a saved file goes on with that file's comments, which every change wrote. A new chart's autosave has its own.
             SavedFile autosave = ReadAutosave(autosavePath);
             if (autosave != null && string.IsNullOrEmpty(autosave.path))
                 saved = autosave;
@@ -111,7 +111,7 @@ public static class ReviewNotes
     }
 
     /// <summary>
-    /// The open song is now saved at this path. Saving to another file copies its notes there, added to the notes that file already has.
+    /// The open song is now saved at this path. Saving to another file copies its comments there, added to the comments that file already has.
     /// </summary>
     public static void SaveSongAs(Song song, string path)
     {
@@ -128,7 +128,7 @@ public static class ReviewNotes
     }
 
     /// <summary>
-    /// Writes the open song's notes, after any change to them. A song that hasn't been saved yet keeps them in the editor.
+    /// Writes the open song's comments, after any change to them. A song that hasn't been saved yet keeps them in the editor.
     /// </summary>
     public static void Record(Song song)
     {
@@ -137,7 +137,7 @@ public static class ReviewNotes
             s_fileList.files.RemoveAll(f => IsSameFile(f.path, s_openFile));
 
             SavedFile file = Collect(song, s_openFile);
-            if (file.notes.Count > 0)
+            if (file.comments.Count > 0)
                 s_fileList.files.Add(file);
 
             try
@@ -146,7 +146,7 @@ public static class ReviewNotes
             }
             catch (Exception e)
             {
-                Logger.LogException(e, "Unable to save review notes");
+                Logger.LogException(e, "Unable to save comments");
             }
         }
 
@@ -154,7 +154,7 @@ public static class ReviewNotes
     }
 
     /// <summary>
-    /// The open song's notes as the autosave keeps them, so recovering a new chart's autosave brings its notes back.
+    /// The open song's comments as the autosave keeps them, so recovering a new chart's autosave brings its comments back.
     /// </summary>
     public static string GetAutosaveText(Song song)
     {
@@ -170,7 +170,7 @@ public static class ReviewNotes
         }
         catch (Exception e)
         {
-            Logger.LogException(e, "Unable to read the autosave's review notes");
+            Logger.LogException(e, "Unable to read the autosave's comments");
         }
 
         return null;
@@ -199,9 +199,9 @@ public static class ReviewNotes
         {
             foreach (Song.Difficulty difficulty in EnumX<Song.Difficulty>.Values)
             {
-                foreach (ReviewNote note in song.GetChart(instrument.Key, difficulty).reviewNotes)
+                foreach (Comment comment in song.GetChart(instrument.Key, difficulty).comments)
                 {
-                    file.notes.Add(new SavedNote() { instrument = instrument.Key.ToString(), difficulty = difficulty.ToString(), tick = note.tick, text = note.text });
+                    file.comments.Add(new SavedComment() { instrument = instrument.Key.ToString(), difficulty = difficulty.ToString(), tick = comment.tick, text = comment.text });
                 }
             }
         }
@@ -209,24 +209,24 @@ public static class ReviewNotes
         return file;
     }
 
-    // Adds the saved notes the song's charts don't have yet
+    // Adds the saved comments the song's charts don't have yet
     static void AddToSong(Song song, SavedFile saved)
     {
         HashSet<Chart> changedCharts = new HashSet<Chart>();
-        foreach (SavedNote savedNote in saved.notes)
+        foreach (SavedComment savedComment in saved.comments)
         {
             Song.Instrument instrument;
             Song.Difficulty difficulty;
-            if (!Enum.TryParse(savedNote.instrument, out instrument) || !Enum.TryParse(savedNote.difficulty, out difficulty) || instrument == Song.Instrument.Unrecognised)
+            if (!Enum.TryParse(savedComment.instrument, out instrument) || !Enum.TryParse(savedComment.difficulty, out difficulty) || instrument == Song.Instrument.Unrecognised)
                 continue;
 
-            uint tick = saved.resolution > 0 ? TickFunctions.TickScaling(savedNote.tick, saved.resolution, song.resolution) : savedNote.tick;
-            ReviewNote note = new ReviewNote(tick, savedNote.text);
+            uint tick = saved.resolution > 0 ? TickFunctions.TickScaling(savedComment.tick, saved.resolution, song.resolution) : savedComment.tick;
+            Comment comment = new Comment(tick, savedComment.text);
             Chart chart = song.GetChart(instrument, difficulty);
-            if (SongObjectHelper.FindObjectPosition(note, chart.chartObjects) != SongObjectHelper.NOTFOUND)
+            if (SongObjectHelper.FindObjectPosition(comment, chart.chartObjects) != SongObjectHelper.NOTFOUND)
                 continue;
 
-            chart.Add(note, false);
+            chart.Add(comment, false);
             changedCharts.Add(chart);
         }
 
@@ -237,7 +237,7 @@ public static class ReviewNotes
     }
 
     /// <summary>
-    /// Every chart of the song that can have review notes, in the Instrument menu's order, Expert to Easy.
+    /// Every chart of the song that can have comments, in the Instrument menu's order, Expert to Easy.
     /// </summary>
     public static IEnumerable<Chart> Charts(Song song)
     {
@@ -251,22 +251,22 @@ public static class ReviewNotes
     }
 
     /// <summary>
-    /// The number of review notes on every chart of the song.
+    /// The number of comments on every chart of the song.
     /// </summary>
     public static int Count(Song song)
     {
         int count = 0;
         foreach (Chart chart in Charts(song))
         {
-            count += chart.reviewNotes.Count;
+            count += chart.comments.Count;
         }
 
         return count;
     }
 
     /// <summary>
-    /// Every chart's review notes as one list to copy: "<artist> - <name>", with "Unknown Artist" and "Unknown Name" for what's missing,
-    /// then each chart's name above its notes by time, each with its time in the Copied Time Format setting. Charts without notes are left out.
+    /// Every chart's comments as one list to copy: "<artist> - <name>", with "Unknown Artist" and "Unknown Name" for what's missing,
+    /// then each chart's name above its comments by time, each with its time in the Copied Time Format setting. Charts without comments are left out.
     /// </summary>
     public static string GetCopiedList(Song song)
     {
@@ -282,15 +282,15 @@ public static class ReviewNotes
             foreach (Song.Difficulty difficulty in EnumX<Song.Difficulty>.Values)
             {
                 Chart chart = song.GetChart(instrument.Key, difficulty);
-                if (chart.reviewNotes.Count <= 0)
+                if (chart.comments.Count <= 0)
                     continue;
 
                 list.Append(lineEnding + lineEnding);
                 list.Append(difficulty.ToString() + " " + instrument.Value);
-                foreach (ReviewNote note in chart.reviewNotes)
+                foreach (Comment comment in chart.comments)
                 {
-                    float time = song.TickToTime(note.tick, song.resolution);
-                    list.Append(lineEnding + "- " + TimelineMovementController.FormatTime(time, Globals.gameSettings.copyTimePattern) + ": " + note.text);
+                    float time = song.TickToTime(comment.tick, song.resolution);
+                    list.Append(lineEnding + "- " + TimelineMovementController.FormatTime(time, Globals.gameSettings.copyTimePattern) + ": " + comment.text);
                 }
             }
         }
@@ -299,7 +299,7 @@ public static class ReviewNotes
     }
 
     /// <summary>
-    /// Text typed for a note, as one line.
+    /// Text typed for a comment, as one line.
     /// </summary>
     public static string CleanText(string text)
     {

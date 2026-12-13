@@ -105,10 +105,10 @@ public class PrefabGlobals {
                 colliderSize = drumRollColliderSize;
                 position = new Vector2(DrumRollController.position, 0);
                 break;
-            case (SongObject.ID.ReviewNote):
-                // A review note's flag is an event flag, a little wider
+            case (SongObject.ID.Comment):
+                // A comment's flag is an event flag, a little wider
                 colliderSize = new Vector2(eventColliderSize.x * 1.15f, eventColliderSize.y);
-                position = new Vector2(ReviewNoteController.position, 0);
+                position = new Vector2(CommentController.position, 0);
                 break;
             default:
                 return new Rect();

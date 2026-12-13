@@ -7,9 +7,9 @@ using UnityEngine.Events;
 using MoonscraperChartEditor.Song;
 
 /// <summary>
-/// Builds the review notes' popup, window, Tools menu entry and timeline marks from the editor's own UI, and opens them.
+/// Builds the comments' popup, window, Tools menu entry and timeline marks from the editor's own UI, and opens them.
 /// </summary>
-public static class ReviewNotesMenus
+public static class CommentsMenus
 {
     const float c_margin = 12;
     const float c_buttonHeight = 30;
@@ -19,19 +19,19 @@ public static class ReviewNotesMenus
     const float c_inputLineHeight = 30;         // The text box's height with one line, as Song Properties' boxes
     const int c_inputLines = 6;                 // Enough for a comment of about 200 characters
 
-    static ReviewNotePopup s_popup;
-    static ReviewNotesWindow s_window;
+    static CommentPopup s_popup;
+    static CommentsWindow s_window;
 
     public static void Setup(ChartEditor editor)
     {
         s_popup = CreatePopup(editor);
         s_window = CreateWindow(editor);
         AddToolsMenuEntry();
-        ReviewNoteTimelineMarks.Create(editor.timeHandler);
+        CommentTimelineMarks.Create(editor.timeHandler);
     }
 
     /// <summary>
-    /// Ctrl + M: the add popup, for a note at the mouse's tick on the highway, or else at the strikeline's
+    /// Ctrl + M: the add popup, for a comment at the mouse's tick on the highway, or else at the strikeline's
     /// </summary>
     public static void OpenAddPopup(ChartEditor editor)
     {
@@ -40,9 +40,9 @@ public static class ReviewNotesMenus
         editor.EnableMenu(s_popup);
     }
 
-    public static void OpenEditPopup(ReviewNote note)
+    public static void OpenEditPopup(Comment comment)
     {
-        s_popup.ShowEdit(note);
+        s_popup.ShowEdit(comment);
         ChartEditor.Instance.EnableMenu(s_popup);
     }
 
@@ -159,14 +159,14 @@ public static class ReviewNotesMenus
         return button;
     }
 
-    static ReviewNotesWindow CreateWindow(ChartEditor editor)
+    static CommentsWindow CreateWindow(ChartEditor editor)
     {
         RectTransform panel, reportView;
         Text title, reportText;
         Button closeButton, buttonTemplate;
-        GameObject frame = CloneValidationFrame(editor, "Review Notes", out panel, out title, out closeButton, out buttonTemplate, out reportView, out reportText);
+        GameObject frame = CloneValidationFrame(editor, "Comments", out panel, out title, out closeButton, out buttonTemplate, out reportView, out reportText);
 
-        ReviewNotesWindow window = frame.AddComponent<ReviewNotesWindow>();
+        CommentsWindow window = frame.AddComponent<CommentsWindow>();
         window.mouseArea = panel;
         title.text = "Comments";
         closeButton.onClick.AddListener(window.Disable);
@@ -186,15 +186,15 @@ public static class ReviewNotesMenus
         return window;
     }
 
-    static ReviewNotePopup CreatePopup(ChartEditor editor)
+    static CommentPopup CreatePopup(ChartEditor editor)
     {
         RectTransform panel, reportView;
         Text title, reportText;
         Button closeButton, buttonTemplate;
-        GameObject frame = CloneValidationFrame(editor, "Review Note", out panel, out title, out closeButton, out buttonTemplate, out reportView, out reportText);
+        GameObject frame = CloneValidationFrame(editor, "Comment", out panel, out title, out closeButton, out buttonTemplate, out reportView, out reportText);
         reportView.gameObject.SetActive(false);
 
-        ReviewNotePopup popup = frame.AddComponent<ReviewNotePopup>();
+        CommentPopup popup = frame.AddComponent<CommentPopup>();
         popup.mouseArea = panel;
         popup.titleText = title;
         closeButton.onClick.AddListener(popup.Disable);
@@ -204,7 +204,7 @@ public static class ReviewNotesMenus
         panel.anchorMax = new Vector2(0.735f, 0.79f);
         panel.pivot = new Vector2(0.5f, 1);
 
-        // The note's time, in the report's text style
+        // The comment's time, in the report's text style
         Text time = Object.Instantiate(reportText, panel, false);
         time.name = "Time";
         foreach (Component sizing in time.GetComponents<ContentSizeFitter>())
@@ -225,7 +225,7 @@ public static class ReviewNotesMenus
         // line break becomes a space, since a comment is one line.
         SongPropertiesPanelController songProperties = editor.uiServices.GetComponentInChildren<SongPropertiesPanelController>(true);
         InputField input = Object.Instantiate(songProperties.inputTemplate, panel, false);
-        input.name = "Note Input";
+        input.name = "Comment Input";
         input.gameObject.SetActive(true);
         input.onValueChanged = new InputField.OnChangeEvent();
         input.onEndEdit = new InputField.SubmitEvent();

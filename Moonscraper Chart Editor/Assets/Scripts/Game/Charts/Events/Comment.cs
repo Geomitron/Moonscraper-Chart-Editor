@@ -4,33 +4,33 @@
 namespace MoonscraperChartEditor.Song
 {
     /// <summary>
-    /// A reviewer's note on one chart, at a tick. It's selected, moved, copied and deleted as a local event is, and undone with
-    /// the chart's edits, but it's never written into the chart's files: ReviewNotes keeps it on this computer instead.
+    /// A comment on one chart, at a tick. It's selected, moved, copied and deleted as a local event is, and undone with
+    /// the chart's edits, but it's never written into the chart's files: Comments keeps it on this computer instead.
     /// </summary>
     [System.Serializable]
-    public class ReviewNote : ChartObject
+    public class Comment : ChartObject
     {
-        private readonly ID _classID = ID.ReviewNote;
+        private readonly ID _classID = ID.Comment;
 
         public override int classID { get { return (int)_classID; } }
 
         public string text { get; private set; }
 
-        public ReviewNote(ReviewNote reviewNote) : base(reviewNote.tick)
+        public Comment(Comment comment) : base(comment.tick)
         {
-            text = reviewNote.text;
+            text = comment.text;
         }
 
-        public ReviewNote(uint _position, string _text) : base(_position)
+        public Comment(uint _position, string _text) : base(_position)
         {
             text = _text;
         }
 
         protected override bool Equals(SongObject b)
         {
-            if (b.GetType() == typeof(ReviewNote))
+            if (b.GetType() == typeof(Comment))
             {
-                ReviewNote realB = b as ReviewNote;
+                Comment realB = b as Comment;
                 return tick == realB.tick && text == realB.text;
             }
             else
@@ -39,9 +39,9 @@ namespace MoonscraperChartEditor.Song
 
         protected override bool LessThan(SongObject b)
         {
-            if (b.GetType() == typeof(ReviewNote))
+            if (b.GetType() == typeof(Comment))
             {
-                ReviewNote realB = b as ReviewNote;
+                Comment realB = b as Comment;
                 if (tick < b.tick)
                     return true;
                 else if (tick == b.tick)
@@ -55,12 +55,12 @@ namespace MoonscraperChartEditor.Song
 
         public override SongObject Clone()
         {
-            return new ReviewNote(this);
+            return new Comment(this);
         }
 
         public override bool AllValuesCompare<T>(T songObject)
         {
-            return this == songObject && (songObject as ReviewNote).text == text;
+            return this == songObject && (songObject as Comment).text == text;
         }
     }
 }

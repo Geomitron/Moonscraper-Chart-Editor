@@ -34,9 +34,9 @@ namespace MoonscraperChartEditor.Song
         /// </summary>
         public SongObjectCache<ChartEvent> events { get; private set; }
         /// <summary>
-        /// Read only list of review notes, which are never saved into the chart's files.
+        /// Read only list of comments, which are never saved into the chart's files.
         /// </summary>
-        public SongObjectCache<ReviewNote> reviewNotes { get; private set; }
+        public SongObjectCache<Comment> comments { get; private set; }
         /// <summary>
         /// The song this chart is connected to.
         /// </summary>
@@ -73,7 +73,7 @@ namespace MoonscraperChartEditor.Song
             starPower = new SongObjectCache<Starpower>();
             drumRoll = new SongObjectCache<DrumRoll>();
             events = new SongObjectCache<ChartEvent>();
-            reviewNotes = new SongObjectCache<ReviewNote>();
+            comments = new SongObjectCache<Comment>();
 
             _note_count = 0;
 
@@ -107,7 +107,7 @@ namespace MoonscraperChartEditor.Song
             Song.UpdateCacheList(starPower, _chartObjects);
             Song.UpdateCacheList(drumRoll, _chartObjects);
             Song.UpdateCacheList(events, _chartObjects);
-            Song.UpdateCacheList(reviewNotes, _chartObjects);
+            Song.UpdateCacheList(comments, _chartObjects);
 
             _note_count = GetNoteCount();
         }

@@ -6,9 +6,9 @@ using UnityEngine.UI;
 using MoonscraperChartEditor.Song;
 
 /// <summary>
-/// The popup that adds a review note at a tick, or edits one: its time, a text box, and Add or Save. Enter does the same as the button.
+/// The popup that adds a comment at a tick, or edits one: its time, a text box, and Add or Save. Enter does the same as the button.
 /// </summary>
-public class ReviewNotePopup : DisplayMenu
+public class CommentPopup : DisplayMenu
 {
     public Text titleText;
     public Text timeText;
@@ -17,12 +17,12 @@ public class ReviewNotePopup : DisplayMenu
     public Text buttonText;
 
     uint tick;
-    ReviewNote editedNote = null;
+    Comment editedComment = null;
     bool caretToEnd = false;
 
     public void ShowAdd(uint tick)
     {
-        editedNote = null;
+        editedComment = null;
         this.tick = tick;
         titleText.text = "Add Comment";
         buttonText.text = "Add";
@@ -31,13 +31,13 @@ public class ReviewNotePopup : DisplayMenu
         ShowTime();
     }
 
-    public void ShowEdit(ReviewNote note)
+    public void ShowEdit(Comment comment)
     {
-        editedNote = note;
-        tick = note.tick;
+        editedComment = comment;
+        tick = comment.tick;
         titleText.text = "Edit Comment";
         buttonText.text = "Save";
-        input.text = note.text;
+        input.text = comment.text;
         caretToEnd = true;
         ShowTime();
     }
@@ -54,7 +54,7 @@ public class ReviewNotePopup : DisplayMenu
     {
         base.Update();
 
-        // Once the box has the keyboard, the caret goes after the note's text
+        // Once the box has the keyboard, the caret goes after the comment's text
         if (caretToEnd && input.isFocused)
         {
             input.MoveTextEnd(false);
@@ -64,7 +64,7 @@ public class ReviewNotePopup : DisplayMenu
 
     public void UpdateButton(string text)
     {
-        button.interactable = ReviewNotes.CleanText(text) != string.Empty;
+        button.interactable = Comments.CleanText(text) != string.Empty;
     }
 
     public void OnEndEdit(string text)
@@ -75,24 +75,24 @@ public class ReviewNotePopup : DisplayMenu
 
     public void Submit()
     {
-        string text = ReviewNotes.CleanText(input.text);
+        string text = Comments.CleanText(input.text);
         if (text == string.Empty)
         {
             input.ActivateInputField();
             return;
         }
 
-        if (editedNote == null)
+        if (editedComment == null)
         {
-            ReviewNote note = new ReviewNote(tick, text);
-            editor.commandStack.Push(new SongEditAdd(note));
-            editor.selectedObjectsManager.SelectSongObject(note, editor.currentChart.reviewNotes);
+            Comment comment = new Comment(tick, text);
+            editor.commandStack.Push(new SongEditAdd(comment));
+            editor.selectedObjectsManager.SelectSongObject(comment, editor.currentChart.comments);
         }
-        else if (text != editedNote.text)
+        else if (text != editedComment.text)
         {
-            ReviewNote note = new ReviewNote(editedNote.tick, text);
-            editor.commandStack.Push(new SongEditModify<ReviewNote>(editedNote, note));
-            editor.selectedObjectsManager.SelectSongObject(note, editor.currentChart.reviewNotes);
+            Comment comment = new Comment(editedComment.tick, text);
+            editor.commandStack.Push(new SongEditModify<Comment>(editedComment, comment));
+            editor.selectedObjectsManager.SelectSongObject(comment, editor.currentChart.comments);
         }
 
         Disable();
@@ -101,6 +101,6 @@ public class ReviewNotePopup : DisplayMenu
     protected override void OnDisable()
     {
         base.OnDisable();
-        editedNote = null;
+        editedComment = null;
     }
 }
