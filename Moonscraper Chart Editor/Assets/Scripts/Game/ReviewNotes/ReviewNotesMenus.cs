@@ -15,6 +15,9 @@ public static class ReviewNotesMenus
     const float c_buttonHeight = 30;
     const float c_buttonWidth = 90;
     const float c_highwayHalfWidth = 2.5f;      // To the highway rails' outer edges, in world units
+    const float c_inputTop = 82;                // From the popup's top
+    const float c_inputLineHeight = 30;         // The text box's height with one line, as Song Properties' boxes
+    const int c_inputLines = 6;                 // Enough for a comment of about 200 characters
 
     static ReviewNotePopup s_popup;
     static ReviewNotesWindow s_window;
@@ -196,10 +199,10 @@ public static class ReviewNotesMenus
         popup.titleText = title;
         closeButton.onClick.AddListener(popup.Disable);
 
-        // A shorter panel, in the upper half of the screen
-        panel.anchorMin = new Vector2(0.26f, 0.48f);
+        // A shorter panel, from the upper half of the screen down, as tall as its text box needs
+        panel.anchorMin = new Vector2(0.26f, 0.79f);
         panel.anchorMax = new Vector2(0.735f, 0.79f);
-        panel.sizeDelta = Vector2.zero;
+        panel.pivot = new Vector2(0.5f, 1);
 
         // The note's time, in the report's text style
         Text time = Object.Instantiate(reportText, panel, false);
@@ -218,23 +221,29 @@ public static class ReviewNotesMenus
         timeRect.offsetMax = new Vector2(-c_margin, -52);
         popup.timeText = time;
 
-        // The text box, a copy of Song Properties' boxes
+        // The text box, a copy of Song Properties' boxes, wrapping the comment over its lines. Enter still adds or saves, and a pasted
+        // line break becomes a space, since a comment is one line.
         SongPropertiesPanelController songProperties = editor.uiServices.GetComponentInChildren<SongPropertiesPanelController>(true);
         InputField input = Object.Instantiate(songProperties.inputTemplate, panel, false);
         input.name = "Note Input";
         input.gameObject.SetActive(true);
         input.onValueChanged = new InputField.OnChangeEvent();
         input.onEndEdit = new InputField.SubmitEvent();
-        input.lineType = InputField.LineType.SingleLine;
+        input.lineType = InputField.LineType.MultiLineSubmit;
         input.contentType = InputField.ContentType.Standard;
         input.characterLimit = 0;
-        input.textComponent.supportRichText = false;
-        input.textComponent.fontSize = 16;
+        input.onValidateInput = ValidateCommentInput;
+        Text inputText = input.textComponent;
+        inputText.supportRichText = false;
+        inputText.fontSize = 16;
+        inputText.alignment = TextAnchor.UpperLeft;
+        inputText.horizontalOverflow = HorizontalWrapMode.Wrap;
         Text placeholder = input.placeholder as Text;
         if (placeholder != null)
         {
             placeholder.text = "Type your comment, then press Enter";
             placeholder.fontSize = 16;
+            placeholder.alignment = TextAnchor.UpperLeft;
         }
 
         LayoutElement layout = input.GetComponent<LayoutElement>();
@@ -245,8 +254,12 @@ public static class ReviewNotesMenus
         inputRect.anchorMin = new Vector2(0, 1);
         inputRect.anchorMax = new Vector2(1, 1);
         inputRect.pivot = new Vector2(0.5f, 1);
-        inputRect.offsetMin = new Vector2(c_margin, -112);
-        inputRect.offsetMax = new Vector2(-c_margin, -82);
+        // Each line after the first from the font's own line height, as Song Properties sizes its boxes of several lines
+        float lineHeight = inputText.font.lineHeight * inputText.fontSize / inputText.font.fontSize * inputText.lineSpacing;
+        float inputHeight = c_inputLineHeight + (c_inputLines - 1) * lineHeight;
+        inputRect.offsetMin = new Vector2(c_margin, -c_inputTop - inputHeight);
+        inputRect.offsetMax = new Vector2(-c_margin, -c_inputTop);
+        panel.sizeDelta = new Vector2(0, c_inputTop + inputHeight + c_margin * 2 + c_buttonHeight);
 
         input.onValueChanged.AddListener(popup.UpdateButton);
         input.onEndEdit.AddListener(popup.OnEndEdit);
@@ -257,6 +270,14 @@ public static class ReviewNotesMenus
         popup.buttonText = popup.button.GetComponentInChildren<Text>();
 
         return popup;
+    }
+
+    static char ValidateCommentInput(string text, int charIndex, char addedChar)
+    {
+        if (addedChar == '\n' || addedChar == '\r' || addedChar == '\t')
+            return ' ';
+
+        return char.IsControl(addedChar) ? '\0' : addedChar;
     }
 
     // Tools > Comments, after Lyric Editor
