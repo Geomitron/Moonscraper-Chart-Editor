@@ -95,7 +95,7 @@ public class PlayingState : SystemManagerState
 
         if (MSChartEditorInput.GetInputDown(MSChartEditorInputActions.AddReviewNote))
         {
-            // At the strikeline when the key is pressed; the popup then stops playback
+            // At the mouse or the strikeline when the key is pressed; the popup then stops playback
             ReviewNotesMenus.OpenAddPopup(editor);
         }
         else if (MSChartEditorInput.GetInputDown(MSChartEditorInputActions.PlayPause) || MSChartEditorInput.GetInputDown(MSChartEditorInputActions.StartGameplay))

@@ -14,6 +14,7 @@ public static class ReviewNotesMenus
     const float c_margin = 12;
     const float c_buttonHeight = 30;
     const float c_buttonWidth = 90;
+    const float c_highwayHalfWidth = 2.5f;      // To the highway rails' outer edges, in world units
 
     static ReviewNotePopup s_popup;
     static ReviewNotesWindow s_window;
@@ -27,7 +28,7 @@ public static class ReviewNotesMenus
     }
 
     /// <summary>
-    /// Ctrl + M: the add popup, for a note at the strikeline's tick
+    /// Ctrl + M: the add popup, for a note at the mouse's tick on the highway, or else at the strikeline's
     /// </summary>
     public static void OpenAddPopup(ChartEditor editor)
     {
@@ -48,11 +49,19 @@ public static class ReviewNotesMenus
     }
 
     /// <summary>
-    /// The strikeline's tick, snapped to Step as placed events snap. Paused on a chart note, the note's tick, which may be off the Step grid.
+    /// The tick under the mouse on the highway, snapped to Step as the placement indicator snaps. With the mouse off the highway or
+    /// over the editor's panels, the strikeline's tick snapped to Step, or paused on a chart note, the note's tick, which may be off
+    /// the Step grid.
     /// </summary>
     static uint GetAddTick(ChartEditor editor)
     {
         Song song = editor.currentSong;
+        uint maxTick = song.TimeToTick(editor.currentSongLength, song.resolution);
+
+        uint mouseTick;
+        if (TryGetMouseTick(editor, out mouseTick))
+            return System.Math.Min(mouseTick, maxTick);
+
         uint strikelineTick = editor.currentTickPos;
 
         if (editor.currentState != ChartEditor.State.Playing)
@@ -75,8 +84,25 @@ public static class ReviewNotesMenus
         }
 
         uint snappedTick = Snapable.TickToSnappedTick(strikelineTick, Globals.gameSettings.step, song);
-        uint maxTick = song.TimeToTick(editor.currentSongLength, song.resolution);
         return System.Math.Min(snappedTick, maxTick);
+    }
+
+    // The mouse is on the highway when it's between the rails, below the highway's far end, and over no panel or menu
+    static bool TryGetMouseTick(ChartEditor editor, out uint tick)
+    {
+        tick = 0;
+        Vector2? world2DPosition = editor.services.mouseMonitorSystem.world2DPosition;
+        if (world2DPosition == null || MouseMonitor.IsUIUnderPointer())
+            return false;
+
+        // Above the far end, MouseMonitor holds the position at the end
+        Vector2 mouse = (Vector2)world2DPosition;
+        float farEndScreenY = Camera.main.WorldToScreenPoint(editor.mouseYMaxLimit.position).y;
+        if (Mathf.Abs(mouse.x - SongObjectController.CHART_CENTER_POS) > c_highwayHalfWidth || Input.mousePosition.y > farEndScreenY)
+            return false;
+
+        tick = editor.currentSong.WorldPositionToSnappedTick(mouse.y, Globals.gameSettings.step);
+        return true;
     }
 
     // A copy of the Validation Report's frame: its panel, title and close button, without the validator's controls
