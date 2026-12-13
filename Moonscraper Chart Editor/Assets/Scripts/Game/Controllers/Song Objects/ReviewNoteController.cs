@@ -6,16 +6,15 @@ using TMPro;
 using MoonscraperChartEditor.Song;
 
 /// <summary>
-/// A review note's orange flag, made from the global event flag: in both views, on a pole whose foot touches the highway's left
-/// edge at the note's tick, with up to four lines of the note at an event flag's width, then "…". Releasing a click on the flag
-/// without dragging it opens the note's edit popup.
+/// A review note's orange flag, made from the global event flag and as see-through as it: in both views, on a pole whose foot
+/// touches the highway's left edge at the note's tick, with up to four lines of the note at an event flag's width, then "…".
+/// Flags at one tick stack up from the highway as event flags do, a note's above the tick's global events in Song view.
+/// Releasing a click on the flag without dragging it opens the note's edit popup.
 /// </summary>
 public class ReviewNoteController : SongObjectController
 {
     public ReviewNote reviewNote { get { return (ReviewNote)songObject; } set { Init(value, this); } }
     public const float position = EventController.position;
-    const float OFFSET_SPACING = -0.7f;
-    const float BASE_OFFSET = -0.5f;
 
     const float WIDTH_SCALE = 1.15f;            // Of the event flag's width
     const float FONT_SIZE = 3.0f;
@@ -24,9 +23,9 @@ public class ReviewNoteController : SongObjectController
     const int MAX_LINES = 4;
     const float MIN_HEIGHT_SCALE = 0.8f;        // Of the event flag's height
 
-    // Chart view's lighting dulls the flag's material, so its color goes above full strength to stay orange
-    static readonly Color c_chartViewColor = new Color(2.2f, 0.9f, 0, 1);
-    static readonly Color c_songViewColor = new Color(1, 0.5f, 0, 1);
+    // Chart view's lighting dulls the flag's material, so its color goes above full strength to stay orange. The alpha is the event flag's.
+    static readonly Color c_chartViewColor = new Color(2.2f, 0.9f, 0);
+    static readonly Color c_songViewColor = new Color(1, 0.5f, 0);
 
     Transform visual;
     Renderer visualRenderer;
@@ -35,7 +34,11 @@ public class ReviewNoteController : SongObjectController
     BoxCollider box;
     Vector3 baseVisualScale, baseVisualPosition, baseTextPosition;
     Vector2 baseTextSize;
+    float alpha;
     bool initialised = false;
+
+    // The space this flag takes in its tick's stack, as EventController.OFFSET_SPACING is an event flag's
+    float stackSpacing = EventController.OFFSET_SPACING;
 
     string shownText = null;
     Globals.ViewMode? shownViewMode = null;
@@ -56,6 +59,7 @@ public class ReviewNoteController : SongObjectController
         baseVisualPosition = visual.localPosition;
         baseTextPosition = text.transform.localPosition;
         baseTextSize = textRect.sizeDelta;
+        alpha = visualRenderer.sharedMaterial.GetColor("_Color").a;
 
         text.enableAutoSizing = false;
         text.fontSize = FONT_SIZE;
@@ -72,13 +76,13 @@ public class ReviewNoteController : SongObjectController
         if (!initialised || reviewNote.chart == null)
             return;
 
-        transform.position = new Vector3(CHART_CENTER_POS + position, desiredWorldYPosition, GetOffset(editor, reviewNote));
-
         if (shownViewMode != Globals.viewMode)
             ShowInView(Globals.viewMode);
 
         if (shownText != reviewNote.text)
             Layout(reviewNote.text);
+
+        transform.position = new Vector3(CHART_CENTER_POS + position, desiredWorldYPosition, GetOffset(editor, reviewNote));
     }
 
     // Each view's camera and mouse see only their own layer
@@ -90,7 +94,9 @@ public class ReviewNoteController : SongObjectController
             child.gameObject.layer = layer;
         }
 
-        visualRenderer.material.SetColor("_Color", viewMode == Globals.ViewMode.Chart ? c_chartViewColor : c_songViewColor);
+        Color color = viewMode == Globals.ViewMode.Chart ? c_chartViewColor : c_songViewColor;
+        color.a = alpha;
+        visualRenderer.material.SetColor("_Color", color);
         shownViewMode = viewMode;
     }
 
@@ -126,25 +132,38 @@ public class ReviewNoteController : SongObjectController
         box.center = transform.InverseTransformPoint(flagBounds.center);
         box.size = new Vector3(flagBounds.size.x, flagBounds.size.y, box.size.z);
 
+        // A taller flag leaves the same gap above it as an event flag does. The flag stands up from the highway, along -z, h times an event flag's height.
+        float flagHeight = flagBounds.size.z;
+        stackSpacing = EventController.OFFSET_SPACING - flagHeight * (1 - 1 / h);
+
         shownText = noteText;
     }
 
+    /// <summary>
+    /// The flag's height in its tick's stack. Event flags stack up from the highway with the last at the tick lowest
+    /// (EventController.GetOffset); in Song view the notes, on the same side, go on above them in the same order.
+    /// </summary>
     public static float GetOffset(ChartEditor editor, ReviewNote reviewNote)
     {
-        var reviewNotes = editor.currentChart.reviewNotes;
-
+        float offset = EventController.BASE_OFFSET;
         int index, length;
-        SongObjectHelper.GetRange(reviewNotes, reviewNote.tick, reviewNote.tick, out index, out length);
 
-        for (int i = index; i < index + length; ++i)
+        if (Globals.viewMode == Globals.ViewMode.Song)
         {
-            if (reviewNotes[i] == reviewNote)
-            {
-                return BASE_OFFSET + (length - (i - index) - 1) * OFFSET_SPACING;
-            }
+            SongObjectHelper.GetRange(editor.currentSong.events, reviewNote.tick, reviewNote.tick, out index, out length);
+            offset += length * EventController.OFFSET_SPACING;
         }
 
-        return BASE_OFFSET;
+        var reviewNotes = editor.currentChart.reviewNotes;
+        SongObjectHelper.GetRange(reviewNotes, reviewNote.tick, reviewNote.tick, out index, out length);
+        for (int i = index + length - 1; i >= index && reviewNotes[i] != reviewNote; --i)
+        {
+            // A note without a flag yet takes an event flag's space until its flag is laid out
+            ReviewNoteController below = reviewNotes[i].controller as ReviewNoteController;
+            offset += below != null && below.shownText != null ? below.stackSpacing : EventController.OFFSET_SPACING;
+        }
+
+        return offset;
     }
 
     public override void OnSelectableMouseDown()
