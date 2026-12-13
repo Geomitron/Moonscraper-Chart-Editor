@@ -7,18 +7,18 @@ using UnityEngine.UI;
 using MoonscraperChartEditor.Song;
 
 /// <summary>
-/// An orange mark on the left half of the timeline bar for each of the open chart's review notes. Clicking one jumps to its note.
+/// An orange mark on the left half of the timeline bar for each of the open chart's review notes. The marks take no clicks, so a click
+/// on one does what a click anywhere on the bar does.
 /// </summary>
 public class ReviewNoteTimelineMarks : MonoBehaviour
 {
     static readonly Color c_markColor = new Color(1, 0.5f, 0, 1);
     const float MARK_HEIGHT = 3;
-    const float CLICK_HEIGHT = 9;
 
     ChartEditor editor;
     TimelineHandler timeline;
     RectTransform timelineRect;
-    readonly List<ReviewNoteTimelineMark> marks = new List<ReviewNoteTimelineMark>();
+    readonly List<RectTransform> marks = new List<RectTransform>();
 
     public static ReviewNoteTimelineMarks Create(TimelineHandler timeline)
     {
@@ -65,15 +65,12 @@ public class ReviewNoteTimelineMarks : MonoBehaviour
                 if (shown >= marks.Count)
                     marks.Add(CreateMark());
 
-                ReviewNoteTimelineMark mark = marks[shown++];
-                mark.tick = note.tick;
-
-                RectTransform markRect = (RectTransform)mark.transform;
-                markRect.sizeDelta = new Vector2(width / 2, CLICK_HEIGHT);
+                RectTransform markRect = marks[shown++];
+                markRect.sizeDelta = new Vector2(width / 2, MARK_HEIGHT);
                 markRect.localPosition = new Vector3(timelineRect.localPosition.x - width / 4, timeline.HandlePosToLocal(time / songLength).y, 0);
 
-                if (!mark.gameObject.activeSelf)
-                    mark.gameObject.SetActive(true);
+                if (!markRect.gameObject.activeSelf)
+                    markRect.gameObject.SetActive(true);
             }
         }
 
@@ -83,24 +80,14 @@ public class ReviewNoteTimelineMarks : MonoBehaviour
         }
     }
 
-    // A transparent click area with the visible mark across its middle
-    ReviewNoteTimelineMark CreateMark()
+    RectTransform CreateMark()
     {
         GameObject markObject = new GameObject("Review Note Mark", typeof(RectTransform));
         markObject.transform.SetParent(transform, false);
-        Image clickArea = markObject.AddComponent<Image>();
-        clickArea.color = Color.clear;
+        Image line = markObject.AddComponent<Image>();
+        line.color = c_markColor;
+        line.raycastTarget = false;
 
-        GameObject line = new GameObject("Mark", typeof(RectTransform));
-        line.transform.SetParent(markObject.transform, false);
-        RectTransform lineRect = (RectTransform)line.transform;
-        lineRect.anchorMin = new Vector2(0, 0.5f);
-        lineRect.anchorMax = new Vector2(1, 0.5f);
-        lineRect.sizeDelta = new Vector2(0, MARK_HEIGHT);
-        Image lineImage = line.AddComponent<Image>();
-        lineImage.color = c_markColor;
-        lineImage.raycastTarget = false;
-
-        return markObject.AddComponent<ReviewNoteTimelineMark>();
+        return (RectTransform)markObject.transform;
     }
 }
