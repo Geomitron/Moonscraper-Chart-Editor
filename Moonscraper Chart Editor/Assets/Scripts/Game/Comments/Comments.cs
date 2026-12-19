@@ -275,7 +275,8 @@ public static class Comments
 
         string artist = song.iniProperties.Get("artist").Trim();
         string name = song.name.Trim();
-        list.Append((artist != string.Empty ? artist : "Unknown Artist") + " - " + (name != string.Empty ? name : "Unknown Name"));
+        list.Append('"').Append(artist != string.Empty ? artist : "Unknown Artist").Append(" - ")
+            .Append(name != string.Empty ? name : "Unknown Name").Append('"');
 
         foreach (var instrument in c_instrumentMenu)
         {
