@@ -50,16 +50,20 @@ public abstract class Snapable : MonoBehaviour {
         }
     }
 
-    protected void UpdateSnappedPos(int step)
+    /// <summary>
+    /// Where the placement indicator and the red arrow beside the highway point: the mouse's tick, or with a tool in Keys Mode, the strikeline's
+    /// </summary>
+    public static uint GetIndicatorPos(ChartEditor editor, int step)
     {
         if (Globals.gameSettings.keysModeEnabled && editor.toolManager.currentToolId != EditorObjectToolManager.ToolID.Cursor)
-        {
-            objectSnappedChartPos = editor.currentSong.WorldPositionToSnappedTick(editor.visibleStrikeline.position.y, step);
-        }
-        else
-        {
-            objectSnappedChartPos = GetSnappedPos(editor, step);
-        }
+            return editor.currentSong.WorldPositionToSnappedTick(editor.visibleStrikeline.position.y, step);
+
+        return GetSnappedPos(editor, step);
+    }
+
+    protected void UpdateSnappedPos(int step)
+    {
+        objectSnappedChartPos = GetIndicatorPos(editor, step);
 
         // Cap to within the range of the song
         float maxTime = editor.currentSongLength;

@@ -31,7 +31,7 @@ public static class CommentsMenus
     }
 
     /// <summary>
-    /// Ctrl + M: the add popup, for a comment at the mouse's tick on the highway, or else at the strikeline's
+    /// Ctrl + M: the add popup, for a comment at the mouse's tick on or beside the highway, or else at the strikeline's
     /// </summary>
     public static void OpenAddPopup(ChartEditor editor)
     {
@@ -52,9 +52,9 @@ public static class CommentsMenus
     }
 
     /// <summary>
-    /// The tick under the mouse on the highway, snapped to Step as the placement indicator snaps. With the mouse off the highway or
-    /// over the editor's panels, the strikeline's tick snapped to Step, or paused on a chart note, the note's tick, which may be off
-    /// the Step grid.
+    /// The tick under the mouse on the highway, or the red arrow's beside it, snapped to Step. With the mouse past the highway's far
+    /// end or over the editor's panels, the strikeline's tick snapped to Step, or paused on a chart note, the note's tick, which may be
+    /// off the Step grid.
     /// </summary>
     static uint GetAddTick(ChartEditor editor)
     {
@@ -90,7 +90,7 @@ public static class CommentsMenus
         return System.Math.Min(snappedTick, maxTick);
     }
 
-    // The mouse is on the highway when it's between the rails, below the highway's far end, and over no panel or menu
+    // The mouse points at a tick when it's below the highway's far end and over no panel or menu
     static bool TryGetMouseTick(ChartEditor editor, out uint tick)
     {
         tick = 0;
@@ -101,10 +101,12 @@ public static class CommentsMenus
         // Above the far end, MouseMonitor holds the position at the end
         Vector2 mouse = (Vector2)world2DPosition;
         float farEndScreenY = Camera.main.WorldToScreenPoint(editor.mouseYMaxLimit.position).y;
-        if (Mathf.Abs(mouse.x - SongObjectController.CHART_CENTER_POS) > c_highwayHalfWidth || Input.mousePosition.y > farEndScreenY)
+        if (Input.mousePosition.y > farEndScreenY)
             return false;
 
-        tick = editor.currentSong.WorldPositionToSnappedTick(mouse.y, Globals.gameSettings.step);
+        bool betweenRails = Mathf.Abs(mouse.x - SongObjectController.CHART_CENTER_POS) <= c_highwayHalfWidth;
+        int step = Globals.gameSettings.step;
+        tick = betweenRails ? editor.currentSong.WorldPositionToSnappedTick(mouse.y, step) : Snapable.GetIndicatorPos(editor, step);
         return true;
     }
 
