@@ -88,6 +88,7 @@ public class SettingsController : TabMenu
             { Song.AudioInstrument.Crowd, crowdSourceSlider },
         });
         stemMuteButtons.Refresh();
+        AddStemDefaultsButton();
 
         // The list goes in the column of the New Song Resolution row, in the Editor tab
         Transform resolutionRow = newSongResolutionInputField.transform.parent;
@@ -99,6 +100,38 @@ public class SettingsController : TabMenu
         sustainGapTimeInput.text = Globals.gameSettings.sustainGapTimeMs.ToString();
         lyricEditorPhaseEndTimeInput.text = Globals.gameSettings.lyricEditorSettings.phaseEndThreashold.ToString();
         lyricEditorPhaseEndTimeInput.onValidateInput = LocalesManager.ValidateDecimalInput;
+    }
+
+    void AddStemDefaultsButton()
+    {
+        // Insert a row between the last stem and the sound effects.
+        RectTransform sfx = (RectTransform)sfxSlider.transform;
+        RectTransform tab = (RectTransform)sfx.parent;
+        Vector2 row = sfx.anchoredPosition;
+        Vector2 spacing = Vector2.up * (((RectTransform)crowdSourceSlider.transform).anchoredPosition.y - row.y);
+        sfx.anchoredPosition -= spacing;
+        ((RectTransform)tab.Find("SFX Volume")).anchoredPosition -= spacing;
+        tab.sizeDelta += spacing;
+
+        Button button = Instantiate(lyricEditorButton, tab, false);
+        button.name = "Save Stem Defaults";
+        button.onClick = new Button.ButtonClickedEvent();
+        button.onClick.AddListener(SaveStemDefaults);
+        button.GetComponentInChildren<Text>(true).text = "Save Mute and Solo for New Charts";
+        RectTransform rect = (RectTransform)button.transform;
+        rect.anchorMin = rect.anchorMax = sfx.anchorMin;
+        rect.pivot = new Vector2(0.5f, 0.5f);
+        rect.sizeDelta = new Vector2(320, 24);
+        rect.anchoredPosition = row;
+        button.interactable = true;
+        button.gameObject.SetActive(true);
+        FitMenuContextArea();
+    }
+
+    void SaveStemDefaults()
+    {
+        bool saved = StemMute.SaveForNewCharts();
+        editor.services.notificationBar.PushNotification(saved ? "MUTE AND SOLO SAVED" : "COULDN'T SAVE MUTE AND SOLO", 3, true);
     }
 
     protected override void Update()

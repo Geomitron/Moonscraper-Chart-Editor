@@ -199,6 +199,7 @@ public class ChartEditor : UnitySingleton<ChartEditor>
         ChangeState(State.Editor);
 
         // Create a default song
+        StemMute.StartNewChart();
         currentSong = CreateNewSong();
         LoadSong(currentSong, true);
 
@@ -625,7 +626,7 @@ public class ChartEditor : UnitySingleton<ChartEditor>
             return;
 
         lastLoadedFile = string.Empty;
-        StemMute.OpenChart(lastLoadedFile);
+        StemMute.StartNewChart();
         currentSngSong = null;
         currentSongDirectory = string.Empty;
         currentSongAudio.FreeAudioStreams();

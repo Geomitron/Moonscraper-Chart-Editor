@@ -12,7 +12,7 @@ using MoonscraperChartEditor.Song;
 /// Mutes and solos the song's audio while charting, as Audacity's Mute and Solo buttons do, without changing the volume settings.
 /// When any audio is soloed, only soloed audio plays. Soloing audio unmutes it, and muting soloed audio silences it.
 /// Each chart remembers its own Mute and Solo in Moonscraper's settings folder, not in the chart: opening a chart brings back the Mute and Solo it had when it was last open,
-/// and a chart opened for the first time, or one not yet saved, starts with everything playing.
+/// and a chart opened for the first time starts with everything playing. A new chart starts with the Mute and Solo the user saved for new charts, or everything playing if none were saved.
 /// </summary>
 public static class StemMute
 {
@@ -34,6 +34,8 @@ public static class StemMute
     }
 
     static string s_filepath = string.Empty;
+    // Another editor saving its own chart must not overwrite the defaults.
+    static string NewChartPath { get { return Path.ChangeExtension(s_filepath, "defaults.json"); } }
     static ChartStemMuteList s_chartList = new ChartStemMuteList();
     static string s_chart = string.Empty;       // The open chart, or empty if it hasn't been saved yet
 
@@ -55,23 +57,65 @@ public static class StemMute
 
     /// <summary>
     /// Brings back the Mute and Solo the chart had when it was last open. A chart opened for the first time starts with everything playing,
-    /// and so does a chart that hasn't been saved yet (an empty path).
+    /// and so does an opened file that a save wouldn't go back to, as a .mid or a recovered autosave (an empty path).
     /// </summary>
     public static void OpenChart(string chartPath)
     {
         s_chart = GetChartKey(chartPath);
-        Array.Clear(s_muted, 0, s_muted.Length);
-        Array.Clear(s_soloed, 0, s_soloed.Length);
-
         ChartStemMute saved = s_chart == string.Empty ? null : s_chartList.charts.Find(c => IsSameChart(c.chart, s_chart));
-        if (saved == null)
-            return;
+        SetCurrent(saved ?? new ChartStemMute());
+    }
 
+    /// <summary>
+    /// Starts a new chart with the Mute and Solo saved for new charts. Changing them in the chart leaves the ones saved for new charts as they are.
+    /// </summary>
+    public static void StartNewChart()
+    {
+        s_chart = string.Empty;
+        ChartStemMute defaults = null;
+        try
+        {
+            if (File.Exists(NewChartPath))
+                defaults = JsonUtility.FromJson<ChartStemMute>(File.ReadAllText(NewChartPath));
+        }
+        catch (Exception e)
+        {
+            Logger.LogException(e, "Unable to load Mute and Solo defaults");
+        }
+        SetCurrent(defaults ?? new ChartStemMute());
+    }
+
+    /// <summary>
+    /// Saves the current Mute and Solo for new charts to start with. With nothing muted or soloed, new charts start with everything playing.
+    /// </summary>
+    /// <returns>Whether the defaults were saved to the settings folder.</returns>
+    public static bool SaveForNewCharts()
+    {
+        return Save(NewChartPath, GetCurrent(string.Empty));
+    }
+
+    static void SetCurrent(ChartStemMute chartMute)
+    {
         foreach (Song.AudioInstrument audio in EnumX<Song.AudioInstrument>.Values)
         {
-            s_muted[(int)audio] = saved.muted.Contains(audio.ToString());
-            s_soloed[(int)audio] = saved.soloed.Contains(audio.ToString());
+            s_muted[(int)audio] = chartMute.muted != null && chartMute.muted.Contains(audio.ToString());
+            s_soloed[(int)audio] = chartMute.soloed != null && chartMute.soloed.Contains(audio.ToString());
         }
+    }
+
+    static ChartStemMute GetCurrent(string chart)
+    {
+        ChartStemMute chartMute = new ChartStemMute() { chart = chart };
+        foreach (Song.AudioInstrument audio in EnumX<Song.AudioInstrument>.Values)
+        {
+            if (s_muted[(int)audio])
+                chartMute.muted.Add(audio.ToString());
+
+            if (s_soloed[(int)audio])
+                chartMute.soloed.Add(audio.ToString());
+        }
+
+        return chartMute;
     }
 
     /// <summary>
@@ -112,16 +156,7 @@ public static class StemMute
 
         bool changed = s_chartList.charts.RemoveAll(c => IsSameChart(c.chart, s_chart)) > 0;
 
-        ChartStemMute chartMute = new ChartStemMute() { chart = s_chart };
-        foreach (Song.AudioInstrument audio in EnumX<Song.AudioInstrument>.Values)
-        {
-            if (s_muted[(int)audio])
-                chartMute.muted.Add(audio.ToString());
-
-            if (s_soloed[(int)audio])
-                chartMute.soloed.Add(audio.ToString());
-        }
-
+        ChartStemMute chartMute = GetCurrent(s_chart);
         if (chartMute.muted.Count > 0 || chartMute.soloed.Count > 0)
         {
             s_chartList.charts.Add(chartMute);
@@ -129,18 +164,20 @@ public static class StemMute
         }
 
         if (changed)
-            Save();
+            Save(s_filepath, s_chartList);
     }
 
-    static void Save()
+    static bool Save(string path, object settings)
     {
         try
         {
-            File.WriteAllText(s_filepath, JsonUtility.ToJson(s_chartList, true), System.Text.Encoding.UTF8);
+            File.WriteAllText(path, JsonUtility.ToJson(settings, true), System.Text.Encoding.UTF8);
+            return true;
         }
         catch (Exception e)
         {
             Logger.LogException(e, "Unable to save Mute and Solo");
+            return false;
         }
     }
 
