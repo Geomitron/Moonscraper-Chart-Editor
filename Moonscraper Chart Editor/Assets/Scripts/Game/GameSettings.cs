@@ -382,6 +382,9 @@ public class GameSettings
         , vol_vocals
         , vol_crowd
         , audio_pan
+        // The gaps left of and above the comment popup, each as a share of the editor's room around it. Negative until it's dragged.
+        , commentPopupLeft
+        , commentPopupTop
     ;
 
     FloatSaveSetting _sfxVolume;
@@ -446,6 +449,8 @@ public class GameSettings
         hyperspeed = new FloatSaveSetting(SECTION_NAME_SETTINGS, "Hyperspeed", 5.0f);
         highwayLength = new FloatSaveSetting(SECTION_NAME_SETTINGS, "Highway Length", 0);
         gameplayStartDelayTime = new FloatSaveSetting(SECTION_NAME_SETTINGS, "Gameplay Start Delay", 3.0f);
+        commentPopupLeft = new FloatSaveSetting(SECTION_NAME_SETTINGS, "Comment Popup Left", -1);
+        commentPopupTop = new FloatSaveSetting(SECTION_NAME_SETTINGS, "Comment Popup Top", -1);
         vol_master = new FloatSaveSetting(SECTION_NAME_AUDIO, "Master", 0.5f);
         vol_song = new FloatSaveSetting(SECTION_NAME_AUDIO, "Music Stream", 1.0f);
         vol_guitar = new FloatSaveSetting(SECTION_NAME_AUDIO, "Guitar Stream", 1.0f);

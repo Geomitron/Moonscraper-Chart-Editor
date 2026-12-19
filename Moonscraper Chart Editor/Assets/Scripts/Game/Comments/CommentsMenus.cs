@@ -201,9 +201,12 @@ public static class CommentsMenus
         popup.titleText = title;
         closeButton.onClick.AddListener(popup.Disable);
 
-        // A shorter panel, from the upper half of the screen down, as tall as its text box needs
-        panel.anchorMin = new Vector2(0.26f, 0.79f);
-        panel.anchorMax = new Vector2(0.735f, 0.79f);
+        // Remove the Validation Report's offset so the left margin is relative to the editor.
+        RectTransform frameRect = (RectTransform)frame.transform;
+        frameRect.anchoredPosition = Vector2.zero;
+        frameRect.sizeDelta = Vector2.zero;
+        panel.anchorMin = new Vector2(0.0125f, 0.656f);
+        panel.anchorMax = new Vector2(0.3325f, 0.656f);
         panel.pivot = new Vector2(0.5f, 1);
 
         // The comment's time, in the report's text style
@@ -270,6 +273,8 @@ public static class CommentsMenus
 
         popup.button = AddButton(buttonTemplate, panel, "Add", c_margin, popup.Submit);
         popup.buttonText = popup.button.GetComponentInChildren<Text>();
+
+        CommentPopupTitleBar.Create(panel, input, closeButton);
 
         return popup;
     }
