@@ -90,6 +90,9 @@ public class EditorState : SystemManagerState
         if (MSChartEditorInput.GetInputDown(MSChartEditorInputActions.Delete) && editor.selectedObjectsManager.currentSelectedObjects.Count > 0)
             editor.Delete();
 
+        else if (MSChartEditorInput.GetInputDown(MSChartEditorInputActions.DeleteEveryOtherNote))
+            editor.DeleteEveryOtherNote();
+
         else if (MSChartEditorInput.GetInputDown(MSChartEditorInputActions.SelectAll))
         {
             editor.toolManager.ChangeTool(EditorObjectToolManager.ToolID.Cursor);

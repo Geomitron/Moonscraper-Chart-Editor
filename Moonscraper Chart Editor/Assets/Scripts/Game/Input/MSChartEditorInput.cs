@@ -34,7 +34,8 @@ public enum MSChartEditorInputActions
     ClipboardCut,
     ClipboardPaste,
 
-    Delete, 
+    Delete,
+    DeleteEveryOtherNote,
 
     FileLoad,
     FileNew,

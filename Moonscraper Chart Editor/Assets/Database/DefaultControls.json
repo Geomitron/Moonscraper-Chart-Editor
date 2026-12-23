@@ -265,6 +265,30 @@
             }
         },
         {
+            "action": "DeleteEveryOtherNote",
+            "input": {
+                "kbMaps": [
+                    {
+                        "modifiers": 4,
+                        "keys": [
+                            127
+                        ]
+                    },
+                    {
+                        "modifiers": 0,
+                        "keys": []
+                    }
+                ],
+                "gpButtonMaps": [
+                    {
+                        "buttons": [],
+                        "axes": []
+                    }
+                ],
+                "jsMaps": []
+            }
+        },
+        {
             "action": "FileLoad",
             "input": {
                 "kbMaps": [
