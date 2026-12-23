@@ -1648,6 +1648,37 @@ public class ChartEditor : UnitySingleton<ChartEditor>
         }
     }
 
+    // Keeps the 1st, 3rd, 5th... selected notes and deletes the rest. A chord counts as one note, and other objects are left alone.
+    public void DeleteEveryOtherNote()
+    {
+        List<SongObject> notesToDelete = new List<SongObject>();
+        uint? lastTick = null;
+        bool keep = false;
+
+        foreach (SongObject songObject in selectedObjectsManager.currentSelectedObjects)
+        {
+            if (songObject.classID != (int)SongObject.ID.Note)
+                continue;
+
+            if (lastTick != songObject.tick)
+            {
+                keep = !keep;
+                lastTick = songObject.tick;
+            }
+
+            if (!keep)
+                notesToDelete.Add(songObject);
+        }
+
+        if (notesToDelete.Count > 0)
+        {
+            // Batched so that forced flags are restored on notes that follow a deleted chord. The kept notes stay selected.
+            commandStack.Push(new BatchedSongEditCommand(new SongEditCommand[] { new SongEditDelete(notesToDelete) }));
+
+            groupSelect.reset();
+        }
+    }
+
     public void Cut()
     {
         Copy();

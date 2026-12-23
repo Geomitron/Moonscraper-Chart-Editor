@@ -122,6 +122,17 @@
             }
         },
         {
+            "mSChartEditorInputAction": "DeleteEveryOtherNote",
+            "properties": {
+                "displayName": "Delete Every Other Note",
+                "rebindable": true,
+                "hiddenInLists": false,
+                "anyDirectionAxis": false,
+                "category": 1,
+                "allowSameFrameMultiInput": false
+            }
+        },
+        {
             "mSChartEditorInputAction": "FileLoad",
             "properties": {
                 "displayName": "Load File",
