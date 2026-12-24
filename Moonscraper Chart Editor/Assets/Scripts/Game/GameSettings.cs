@@ -547,6 +547,7 @@ public class GameSettings
                 Debug.Log("Loading input settings");
                 string controlsJson = File.ReadAllText(controllerBindingsFilepath);
                 controls.LoadFromSaveData(JsonUtility.FromJson<MSChartEditorInput.MSChartEditorActionContainer>(controlsJson));
+                controls.UnbindDefaultIfInUse(MSChartEditorInputActions.DeleteEveryOtherNote);
             }
         }
         catch (Exception e)

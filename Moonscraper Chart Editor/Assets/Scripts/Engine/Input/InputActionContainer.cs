@@ -53,6 +53,33 @@ namespace MoonscraperEngine.Input
             }
         }
 
+        /// <summary>
+        /// Call after loading saved controls. If they don't name the action, its default input stays only when no other action uses it.
+        /// </summary>
+        public void UnbindDefaultIfInUse(TEnum key)
+        {
+            string actionName = key.ToString();
+            if (saveData.Exists(data => data.action == actionName))
+                return;
+
+            InputAction action = actionConfigCleanLookup[key];
+            IInputMap defaultInput = action.GetFirstActiveInputMap();
+            if (defaultInput == null)
+                return;
+
+            foreach (InputAction other in this)
+            {
+                // Same conflict check as InputRebinder.TryMap
+                if (other != action
+                    && MSChartEditorInput.Category.interactionMatrix.TestInteractable(other.properties.category, action.properties.category)
+                    && other.HasConflict(defaultInput))
+                {
+                    defaultInput.SetEmpty();
+                    return;
+                }
+            }
+        }
+
         public void UpdateSaveData(bool saveRebindable = false)
         {
             saveData.Clear();
