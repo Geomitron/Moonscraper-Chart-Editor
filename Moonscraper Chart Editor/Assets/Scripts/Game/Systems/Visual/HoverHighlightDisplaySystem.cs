@@ -47,7 +47,8 @@ public class HoverHighlightDisplaySystem : SystemManagerState.System
         var currentTool = editor.toolManager.currentToolId;
         bool validTool = currentTool == EditorObjectToolManager.ToolID.Cursor || currentTool == EditorObjectToolManager.ToolID.Eraser;
         bool previewDelete = Input.GetMouseButton(1) && (currentTool != EditorObjectToolManager.ToolID.Cursor || currentTool != EditorObjectToolManager.ToolID.Eraser);
-        bool showHighlight = !Input.GetMouseButton(0) && songObject != null && (validTool || previewDelete);
+        // An object deleted since the mouse was last checked is still under the mouse here, but inactive and without its note
+        bool showHighlight = !Input.GetMouseButton(0) && songObject != null && songObject.activeInHierarchy && (validTool || previewDelete);
 
         if (!showHighlight)
             return;
@@ -73,12 +74,18 @@ public class HoverHighlightDisplaySystem : SystemManagerState.System
             if (MSChartEditorInput.GetInput(MSChartEditorInputActions.ChordSelect) && nCon)
             {
                 foreach (Note note in nCon.note.chord)
-                    songObjects.Add(note.controller.gameObject);
+                {
+                    if (note.controller)    // A note an edit just replaced has none until it is next drawn
+                        songObjects.Add(note.controller.gameObject);
+                }
             }
             else if (MSChartEditorInput.GetInput(MSChartEditorInputActions.ChordSelect) && sCon)
             {
                 foreach (Note note in sCon.nCon.note.chord)
-                    songObjects.Add(note.controller.sustain.gameObject);
+                {
+                    if (note.controller)
+                        songObjects.Add(note.controller.sustain.gameObject);
+                }
             }
             else
             {
