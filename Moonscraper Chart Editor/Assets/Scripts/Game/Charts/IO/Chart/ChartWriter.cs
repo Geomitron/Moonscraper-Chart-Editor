@@ -18,6 +18,7 @@ namespace MoonscraperChartEditor.Song.IO
     {
         string path;
         ExportOptions.Format format = ExportOptions.Format.Chart;
+        HashSet<string> knownTrackEvents = null;
 
         public ChartWriter(string path)
         {
@@ -126,6 +127,7 @@ namespace MoonscraperChartEditor.Song.IO
             public Song.Difficulty difficulty;
             public ExportOptions exportOptions;
             public ErrorReport errorReport;
+            public HashSet<string> knownTrackEvents;
         }
 
         delegate void AppendSongObjectData(SongObject so, in SongObjectWriteParameters writeParameters, StringBuilder output);
@@ -141,9 +143,13 @@ namespace MoonscraperChartEditor.Song.IO
             { SongObject.ID.Note, AppendNoteData },
         };
 
-        public void Write(Song song, ExportOptions exportOptions, out ErrorReport errorReport)
+        /// <param name="warnedTrackEvents">Track events that need no warning about their spaces. A successful save adds the ones it warned about. If null, every track event with spaces gets a warning.</param>
+        public void Write(Song song, ExportOptions exportOptions, out ErrorReport errorReport, HashSet<string> warnedTrackEvents = null)
         {
             song.UpdateCache();
+
+            // Work on a copy, so that a failed save doesn't use up its warnings
+            knownTrackEvents = warnedTrackEvents != null ? new HashSet<string>(warnedTrackEvents) : null;
 
             if (Path.GetExtension(path) == MsceIOHelper.FileExtention)
             {
@@ -306,6 +312,11 @@ namespace MoonscraperChartEditor.Song.IO
                 }
 
                 File.WriteAllText(path, saveString, System.Text.Encoding.UTF8);
+
+                if (warnedTrackEvents != null)
+                {
+                    warnedTrackEvents.UnionWith(knownTrackEvents);
+                }
             }
             catch (Exception e)
             {
@@ -370,6 +381,7 @@ namespace MoonscraperChartEditor.Song.IO
             writeParameters.difficulty = difficulty;
             writeParameters.exportOptions = exportOptions;
             writeParameters.errorReport = errorReport;
+            writeParameters.knownTrackEvents = knownTrackEvents;
 
             for (int i = 0; i < list.Count; ++i)
             {
@@ -530,14 +542,26 @@ namespace MoonscraperChartEditor.Song.IO
 
             string eventName = chartEvent.eventName;
 
-            // Track events are read to the end of the line, so spaces can be saved into a .chart as they are.
-            // Msce files still store them as full-width spaces, as older versions of the editor read only the first word.
+            // Msce files store spaces as full-width spaces, chart files store them as underscores.
             // The [Events] section is written before any track, so resultantFileType is already final here.
             if (writeParameters.exportOptions.format == ExportOptions.Format.Msce || writeParameters.errorReport.resultantFileType == ChartIOHelper.FileSubType.MoonscraperPropriety)
             {
                 foreach (var replacement in MsceIOHelper.LocalEventCharReplacementToMsce)
                 {
                     eventName = eventName.Replace(replacement.Key, replacement.Value);
+                }
+            }
+            else
+            {
+                char testChar = ' ';
+                if (eventName.Contains(testChar))
+                {
+                    eventName = eventName.Replace(' ', '_');
+
+                    if (writeParameters.knownTrackEvents == null || writeParameters.knownTrackEvents.Add(chartEvent.eventName))
+                    {
+                        writeParameters.errorReport.AddWarning(string.Format("Warning: Found a track event \"{0}\" with space character/s. This has been automatically replaced with an underscore as these characters are not supported in these kinds of events within the .chart file format.", chartEvent.eventName));
+                    }
                 }
             }
 
